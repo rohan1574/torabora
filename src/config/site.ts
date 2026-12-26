@@ -2,7 +2,7 @@
 export const siteConfig = {
   name: "টোরাবোরা",
   nameEn: "Torabora",
-  url: "https://www.torabora.com/",
+  url: "https://toraborashop.com/",
   tagline: "সময় সাজুক আভিজাত্যে ও সৌন্দর্যে",
   description:
     "প্রিমিয়াম দেয়াল ঘড়ি, টেবিল ঘড়ি, ডিজিটাল LED, উডেন, ভিন্টেজ ও ইসলামিক ঘড়ি — সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।",
