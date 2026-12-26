@@ -1,0 +1,42 @@
+"use client";
+
+import { useState } from "react";
+import { useStore } from "./StoreProvider";
+import { AddToCartButton } from "./AddToCartButton";
+import { QtyControl } from "./QtyControl";
+import { PhoneIcon, WhatsAppIcon } from "./icons";
+
+export function ProductActions({ slug, name, stock }: { slug: string; name: string; stock: boolean }) {
+  const { settings } = useStore();
+  const [qty, setQty] = useState(1);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-semibold">পরিমাণ:</span>
+        <QtyControl value={qty} onChange={(n) => setQty(Math.max(1, n))} size="lg" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <AddToCartButton slug={slug} qty={qty} disabled={!stock} className="py-3 text-base" />
+        <AddToCartButton slug={slug} qty={qty} variant="buy" disabled={!stock} className="py-3 text-base">
+          {stock ? "ক্যাশ অন ডেলিভারিতে অর্ডার" : "স্টক আউট"}
+        </AddToCartButton>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <a
+          href={`tel:${settings.phone}`}
+          className="flex items-center justify-center gap-2 rounded-md border border-stone-300 bg-white py-3 font-semibold text-stone-800 hover:bg-stone-100"
+        >
+          <PhoneIcon /> কল করে অর্ডার
+        </a>
+        <a
+          href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`আমি "${name}" ঘড়িটি অর্ডার করতে চাই`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 rounded-md bg-[#25D366] py-3 font-semibold text-white hover:opacity-95"
+        >
+          <WhatsAppIcon className="h-5 w-5" /> WhatsApp অর্ডার
+        </a>
+      </div>
+    </div>
+  );
+}

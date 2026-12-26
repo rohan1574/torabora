@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: #b8860b;
+  --color-brand-dark: #8c6508;
+  --color-brand-light: #fdf8eb;
+  --color-ink: #141413;
+  --color-leaf: #15803d;
+  --font-sans: var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+}
+
+body {
+  background: #f7f6f2;
+  color: #1c1917;
+}
