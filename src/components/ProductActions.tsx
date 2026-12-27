@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useStore } from "./StoreProvider";
 import { AddToCartButton } from "./AddToCartButton";
 import { QtyControl } from "./QtyControl";
+import { WishlistButton } from "./WishlistButton";
 import { PhoneIcon, WhatsAppIcon } from "./icons";
 
 export function ProductActions({ slug, name, stock }: { slug: string; name: string; stock: boolean }) {
@@ -11,9 +12,10 @@ export function ProductActions({ slug, name, stock }: { slug: string; name: stri
   const [qty, setQty] = useState(1);
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold">Quantity:</span>
         <QtyControl value={qty} onChange={(n) => setQty(Math.max(1, n))} size="lg" />
+        <WishlistButton slug={slug} variant="button" className="ml-auto" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <AddToCartButton slug={slug} qty={qty} disabled={!stock} className="py-3 text-base" />

@@ -3,6 +3,7 @@ import type { Product } from "@/data/products";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { AddToCartButton } from "./AddToCartButton";
+import { WishlistButton } from "./WishlistButton";
 
 export function ProductCard({ product }: { product: Product }) {
   const off = discountPercent(product.price, product.oldPrice);
@@ -10,6 +11,7 @@ export function ProductCard({ product }: { product: Product }) {
     <div className="group flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md">
       <Link href={`/product/${product.slug}`} className="relative block">
         <ProductImage product={product} />
+        <WishlistButton slug={product.slug} className="absolute top-2 right-2 z-10" />
         {off > 0 && (
           <span className="absolute top-2 left-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
             -{off}%

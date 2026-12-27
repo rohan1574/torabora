@@ -6,15 +6,17 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-store";
 import { getMainCategories, getSubcategories } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
+import { useWishlist } from "@/lib/wishlist-store";
 import { useStore } from "./StoreProvider";
 import { Logo } from "./Logo";
 import { CartDrawer } from "./CartDrawer";
-import { CartIcon, CloseIcon, MenuIcon, PhoneIcon, SearchIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, MenuIcon, PhoneIcon, SearchIcon } from "./icons";
 
 export function Header() {
   const { settings, categories } = useStore();
   const mainCategories = getMainCategories(categories);
   const { count, subtotal } = useCart();
+  const { count: wishlistCount } = useWishlist();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -71,6 +73,19 @@ export function Header() {
         <Logo />
         <div className="mx-4 hidden flex-1 md:block">{searchBox}</div>
         <div className="ml-auto flex items-center gap-4">
+          <Link
+            href="/wishlist"
+            className="flex items-center gap-1.5 text-stone-700 transition hover:text-rose-500"
+            aria-label="Wishlist"
+          >
+            <span className="relative">
+              <HeartIcon className="h-6 w-6 sm:h-7 sm:w-7" filled={wishlistCount > 0} />
+              <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white">
+                {wishlistCount}
+              </span>
+            </span>
+            <span className="hidden text-sm font-semibold sm:inline">Wishlist</span>
+          </Link>
           <a href={`tel:${settings.phone}`} className="hidden items-center gap-2 lg:flex">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-light text-brand-dark">
               <PhoneIcon />
