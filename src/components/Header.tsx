@@ -134,6 +134,11 @@ export function Header() {
             );
           })}
           <li className="ml-auto">
+            <Link href="/reviews" className="block px-3 py-2.5 text-[#e6c465] hover:bg-brand-dark hover:text-white">
+              Reviews
+            </Link>
+          </li>
+          <li>
             <Link href="/about" className="block px-3 py-2.5 text-[#e6c465] hover:bg-brand-dark hover:text-white">
               About
             </Link>
@@ -188,6 +193,11 @@ export function Header() {
                   </li>
                 );
               })}
+              <li>
+                <Link href="/reviews" className="block px-5 py-3 hover:bg-brand-light">
+                  ⭐ Reviews
+                </Link>
+              </li>
               <li>
                 <Link href="/about" className="block px-5 py-3 hover:bg-brand-light">
                   ℹ️ About Us

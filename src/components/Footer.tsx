@@ -41,6 +41,7 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-bold text-white">Quick Links</h3>
           <ul className="space-y-2 text-sm">
+            <li><Link href="/reviews" className="hover:text-[#e6c465]">Customer Reviews</Link></li>
             <li><Link href="/about" className="hover:text-[#e6c465]">About Us</Link></li>
             <li><Link href="/contact" className="hover:text-[#e6c465]">Contact</Link></li>
             <li><Link href="/policy#warranty" className="hover:text-[#e6c465]">Warranty Policy</Link></li>

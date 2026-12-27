@@ -436,3 +436,20 @@ export async function getApprovedReviews(productSlug: string): Promise<ReviewRec
   if (error || !data) return [];
   return (data as ReviewRow[]).map(mapReviewRow);
 }
+
+export async function getAllApprovedReviews(limit = 50): Promise<ReviewRecord[]> {
+  "use cache";
+  cacheTag("reviews");
+  cacheLife("minutes");
+
+  const sb = getSupabaseAdmin();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("reviews")
+    .select("*")
+    .eq("approved", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error || !data) return [];
+  return (data as ReviewRow[]).map(mapReviewRow);
+}

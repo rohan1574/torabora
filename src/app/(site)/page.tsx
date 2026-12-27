@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getMainCategories, getSubcategories } from "@/lib/categories";
-import { getActiveBanners, getActiveBundles, getCatalog, getSiteSettings } from "@/lib/store";
+import { getActiveBanners, getActiveBundles, getAllApprovedReviews, getCatalog, getSiteSettings } from "@/lib/store";
 import { HeroSlider } from "@/components/HeroSlider";
 import { BundleOffersSection } from "@/components/BundleOffersSection";
 import { ProductSection } from "@/components/ProductSection";
+import { StoreReviewsSection } from "@/components/StoreReviewsSection";
 import { ClockVisual } from "@/components/ClockVisual";
 
 const features = [
@@ -14,11 +15,12 @@ const features = [
 ];
 
 export default async function Home() {
-  const [{ categories, products }, settings, banners, bundles] = await Promise.all([
+  const [{ categories, products }, settings, banners, bundles, reviews] = await Promise.all([
     getCatalog(),
     getSiteSettings(),
     getActiveBanners(),
     getActiveBundles(),
+    getAllApprovedReviews(6),
   ]);
   const featured = products.filter((p) => p.featured);
   const best = products.filter((p) => p.bestSeller);
@@ -113,6 +115,8 @@ export default async function Home() {
 
       <ProductSection title="⭐ Popular Collection" products={featured} href="/shop" />
       <ProductSection title="🏷️ Special Offers" products={offers} href="/shop" />
+
+      <StoreReviewsSection reviews={reviews} showForm compact />
 
       <section className="container-x py-8">
         <div className="rounded-2xl border border-brand/25 bg-brand-light p-6 text-center sm:p-10">
