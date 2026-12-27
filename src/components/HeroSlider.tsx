@@ -2,77 +2,44 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { BannerRecord } from "@/lib/types";
 import { ClockVisual } from "./ClockVisual";
-import type { ClockVariant } from "@/data/products";
 
-type Slide = {
-  badge: string;
-  title: string;
-  text: string;
-  cta: string;
-  href: string;
-  bg: string;
-  clock: { variant: ClockVariant; dialColor: string; frameColor: string; handColor: string };
-};
-
-const slides: Slide[] = [
-  {
-    badge: "প্রিমিয়াম কালেকশন · ক্যাশ অন ডেলিভারি",
-    title: "সময় সাজুক রাজকীয় আভিজাত্যে",
-    text: "নিঃশব্দ সুইপ কোয়ার্টজ মুভমেন্ট ও সোনালি ফিনিশের আধুনিক দেয়াল ঘড়ি।",
-    cta: "দেয়াল ঘড়ি দেখুন",
-    href: "/category/wall-clock",
-    bg: "linear-gradient(125deg,#121211 0%,#262118 55%,#7c5d18 100%)",
-    clock: { variant: "wall-roman", dialColor: "#14241C", frameColor: "#D4AF37", handColor: "#F6E08D" },
-  },
-  {
-    badge: "ড্রয়িং রুমের শোভা · ২ বছরের ওয়ারেন্টি",
-    title: "লাক্সারি সানবার্স্ট কালেকশন",
-    text: "বিয়ে, গৃহপ্রবেশ বা অফিস ডেকোরেশনের জন্য সেরা স্টেটমেন্ট ওয়াল ক্লক।",
-    cta: "লাক্সারি ঘড়ি কিনুন",
-    href: "/category/luxury-clock",
-    bg: "linear-gradient(125deg,#1c1917 0%,#3a2e14 60%,#b8860b 100%)",
-    clock: { variant: "wall-sunburst", dialColor: "#1C1917", frameColor: "#E2BE57", handColor: "#F6E08D" },
-  },
-  {
-    badge: "আধুনিক প্রযুক্তি · সারা দেশে ডেলিভারি",
-    title: "ইসলামিক আজান ও ডিজিটাল LED",
-    text: "৫ ওয়াক্ত নামাজের সময়, হিজরি তারিখ ও অটো-ব্রাইটনেসসহ স্মার্ট ঘড়ি।",
-    cta: "এখনই অর্ডার করুন",
-    href: "/category/islamic-clock",
-    bg: "linear-gradient(125deg,#0B1F16 0%,#1B4332 60%,#2D6A4F 100%)",
-    clock: { variant: "islamic-azan", dialColor: "#0F2A1E", frameColor: "#C59B27", handColor: "#86EFAC" },
-  },
-];
-
-export function HeroSlider() {
+export function HeroSlider({ banners }: { banners: BannerRecord[] }) {
   const [i, setI] = useState(0);
+  const safeIndex = banners.length > 0 ? i % banners.length : 0;
+
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % slides.length), 5500);
+    if (banners.length <= 1) return;
+    const t = setInterval(() => setI((v) => (v + 1) % banners.length), 5500);
     return () => clearInterval(t);
-  }, []);
+  }, [banners.length]);
+
+  if (banners.length === 0) return null;
 
   return (
     <div className="relative overflow-hidden rounded-2xl shadow-md">
-      <div className="flex transition-transform duration-700" style={{ transform: `translateX(-${i * 100}%)` }}>
-        {slides.map((s) => (
+      <div className="flex transition-transform duration-700" style={{ transform: `translateX(-${safeIndex * 100}%)` }}>
+        {banners.map((s) => (
           <div
-            key={s.title}
+            key={s.id}
             className="flex min-h-64 w-full shrink-0 items-center justify-between gap-6 p-6 text-white sm:min-h-88 sm:p-12"
             style={{ background: s.bg }}
           >
             <div className="max-w-lg">
-              <span className="inline-block rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide">
-                {s.badge}
-              </span>
+              {s.badge && (
+                <span className="inline-block rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide">
+                  {s.badge}
+                </span>
+              )}
               <h1 className="mt-3 text-2xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{s.title}</h1>
-              <p className="mt-3 text-sm text-white/85 sm:text-base">{s.text}</p>
+              {s.subtitle && <p className="mt-3 text-sm text-white/85 sm:text-base">{s.subtitle}</p>}
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
-                  href={s.href}
+                  href={s.ctaHref || "/shop"}
                   className="rounded-full bg-[#e6c465] px-6 py-2.5 text-sm font-bold text-ink shadow transition hover:bg-[#f0d382]"
                 >
-                  {s.cta}
+                  {s.ctaText || "এখনই দেখুন"}
                 </Link>
                 <Link
                   href="/shop"
@@ -82,22 +49,36 @@ export function HeroSlider() {
                 </Link>
               </div>
             </div>
-            <div className="hidden h-48 w-48 shrink-0 drop-shadow-2xl sm:block md:h-60 md:w-60 lg:h-64 lg:w-64">
-              <ClockVisual {...s.clock} />
-            </div>
+            {s.image ? (
+              <div className="hidden h-48 w-64 shrink-0 overflow-hidden rounded-xl border border-white/20 shadow-2xl sm:block md:h-60 md:w-80">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={s.image} alt={s.title} className="h-full w-full object-cover" />
+              </div>
+            ) : (
+              <div className="hidden h-48 w-48 shrink-0 drop-shadow-2xl sm:block md:h-60 md:w-60 lg:h-64 lg:w-64">
+                <ClockVisual
+                  variant={s.variant}
+                  dialColor={s.dialColor}
+                  frameColor={s.frameColor}
+                  handColor={s.handColor}
+                />
+              </div>
+            )}
           </div>
         ))}
       </div>
-      <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
-        {slides.map((s, idx) => (
-          <button
-            key={s.title}
-            onClick={() => setI(idx)}
-            className={`h-2.5 rounded-full transition-all ${idx === i ? "w-8 bg-[#e6c465]" : "w-2.5 bg-white/45"}`}
-            aria-label={`স্লাইড ${idx + 1}`}
-          />
-        ))}
-      </div>
+      {banners.length > 1 && (
+        <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
+          {banners.map((s, idx) => (
+            <button
+              key={s.id}
+              onClick={() => setI(idx)}
+              className={`h-2.5 rounded-full transition-all ${idx === safeIndex ? "w-8 bg-[#e6c465]" : "w-2.5 bg-white/45"}`}
+              aria-label={`স্লাইড ${idx + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -38,50 +38,48 @@ export function AdminSettingsTab({
     }
   }
 
-  const input = "w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand";
-
   return (
-    <form onSubmit={submit} className="max-w-3xl space-y-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-bold text-ink">দোকানের তথ্য ও ডেলিভারি সেটিংস</h2>
+    <form onSubmit={submit} className="admin-card max-w-3xl space-y-5 rounded-2xl p-6">
+      <h2 className="text-lg font-bold">দোকানের তথ্য ও ডেলিভারি সেটিংস</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">শপের নাম (বাংলা)</span>
-          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">শপের নাম (বাংলা)</span>
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="admin-input" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">শপের নাম (ইংরেজি)</span>
-          <input value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">শপের নাম (ইংরেজি)</span>
+          <input value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} className="admin-input" />
         </label>
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ট্যাগলাইন</span>
-          <input value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ট্যাগলাইন</span>
+          <input value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} className="admin-input" />
         </label>
         <label className="block sm:col-span-2">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">সংক্ষিপ্ত পরিচিতি (SEO/Footer)</span>
-          <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">সংক্ষিপ্ত পরিচিতি (SEO/Footer)</span>
+          <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="admin-input" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ফোন নম্বর</span>
-          <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={input} placeholder="017XXXXXXXX" />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ফোন নম্বর</span>
+          <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="admin-input" placeholder="017XXXXXXXX" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">WhatsApp নম্বর (88 সহ)</span>
-          <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className={input} placeholder="88017XXXXXXXX" />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">WhatsApp নম্বর (88 সহ)</span>
+          <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className="admin-input" placeholder="88017XXXXXXXX" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ইমেইল</span>
-          <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ইমেইল</span>
+          <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="admin-input" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ঠিকানা</span>
-          <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঠিকানা</span>
+          <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="admin-input" />
         </label>
       </div>
 
-      <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
+      <div className="grid gap-4 border-t border-[var(--adm-border)] pt-4 sm:grid-cols-3">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ঢাকার ভিতরে ডেলিভারি (৳)</span>
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঢাকার ভিতরে ডেলিভারি (৳)</span>
           <input
             type="number"
             min="0"
@@ -92,11 +90,11 @@ export function AdminSettingsTab({
                 deliveryCharge: { ...form.deliveryCharge, insideDhaka: Number(e.target.value) },
               })
             }
-            className={input}
+            className="admin-input"
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ঢাকার বাইরে ডেলিভারি (৳)</span>
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঢাকার বাইরে ডেলিভারি (৳)</span>
           <input
             type="number"
             min="0"
@@ -107,39 +105,39 @@ export function AdminSettingsTab({
                 deliveryCharge: { ...form.deliveryCharge, outsideDhaka: Number(e.target.value) },
               })
             }
-            className={input}
+            className="admin-input"
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">ফ্রি ডেলিভারি ন্যূনতম (৳)</span>
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ফ্রি ডেলিভারি ন্যূনতম (৳)</span>
           <input
             type="number"
             min="0"
             value={form.freeDeliveryMin}
             onChange={(e) => setForm({ ...form, freeDeliveryMin: Number(e.target.value) })}
-            className={input}
+            className="admin-input"
           />
         </label>
       </div>
 
-      <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
+      <div className="grid gap-4 border-t border-[var(--adm-border)] pt-4 sm:grid-cols-3">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">Facebook URL</span>
-          <input value={form.social.facebook} onChange={(e) => setForm({ ...form, social: { ...form.social, facebook: e.target.value } })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Facebook URL</span>
+          <input value={form.social.facebook} onChange={(e) => setForm({ ...form, social: { ...form.social, facebook: e.target.value } })} className="admin-input" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">YouTube URL</span>
-          <input value={form.social.youtube} onChange={(e) => setForm({ ...form, social: { ...form.social, youtube: e.target.value } })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">YouTube URL</span>
+          <input value={form.social.youtube} onChange={(e) => setForm({ ...form, social: { ...form.social, youtube: e.target.value } })} className="admin-input" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-stone-600">Instagram URL</span>
-          <input value={form.social.instagram} onChange={(e) => setForm({ ...form, social: { ...form.social, instagram: e.target.value } })} className={input} />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Instagram URL</span>
+          <input value={form.social.instagram} onChange={(e) => setForm({ ...form, social: { ...form.social, instagram: e.target.value } })} className="admin-input" />
         </label>
       </div>
 
       <button
         disabled={saving || !dbConfigured}
-        className="rounded-md bg-ink px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+        className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
       >
         {saving ? "সেভ হচ্ছে…" : "সেটিংস সেভ করুন"}
       </button>

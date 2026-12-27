@@ -19,10 +19,43 @@ export default function CheckoutPage() {
   const { settings } = useStore();
   const { lines, subtotal } = useCart();
   const [zone, setZone] = useState<Zone>("inside");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
+  const [couponMsg, setCouponMsg] = useState<{ text: string; err?: boolean } | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState<OrderDone | null>(null);
+
+  const discount = appliedCoupon ? Math.min(subtotal, appliedCoupon.discount) : 0;
   const shipping = deliveryCharge(zone, subtotal, settings);
+  const grandTotal = Math.max(0, subtotal - discount) + shipping;
+
+  async function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCheckingCoupon(true);
+    setCouponMsg(null);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAppliedCoupon(null);
+        setCouponMsg({ text: data.error ?? "কুপনটি সঠিক নয়।", err: true });
+        return;
+      }
+      setAppliedCoupon({ code: data.code, discount: data.discount });
+      setCouponMsg({ text: `✅ "${data.code}" প্রয়োগ হয়েছে! ছাড়: ${formatPrice(data.discount)}` });
+    } catch {
+      setCouponMsg({ text: "কুপন যাচাই করা যায়নি।", err: true });
+    } finally {
+      setCheckingCoupon(false);
+    }
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,6 +79,7 @@ export default function CheckoutPage() {
           address,
           note,
           zone,
+          couponCode: appliedCoupon?.code ?? undefined,
           items: lines.map((l) => ({ slug: l.slug, qty: l.qty })),
         }),
       });
@@ -66,6 +100,7 @@ export default function CheckoutPage() {
         "",
         `পণ্য:`,
         itemLines,
+        data.discount > 0 ? `কুপন ছাড় (${data.couponCode ?? ""}): −${formatPrice(data.discount)}` : "",
         `সর্বমোট: ${formatPrice(data.total)} (ক্যাশ অন ডেলিভারি)`,
       ]
         .filter(Boolean)
@@ -209,11 +244,44 @@ export default function CheckoutPage() {
               </li>
             ))}
           </ul>
+
+          {/* কুপন কোড */}
+          <div className="border-t pt-3">
+            <span className="mb-1 block text-xs font-semibold text-stone-600">কুপন কোড (ঐচ্ছিক)</span>
+            <div className="flex gap-2">
+              <input
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                placeholder="যেমন: EID10"
+                className="flex-1 rounded-md border border-stone-300 px-3 py-2 text-sm uppercase outline-none focus:border-brand"
+              />
+              <button
+                type="button"
+                onClick={applyCoupon}
+                disabled={checkingCoupon}
+                className="rounded-md bg-stone-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+              >
+                {checkingCoupon ? "..." : "প্রয়োগ"}
+              </button>
+            </div>
+            {couponMsg && (
+              <p className={`mt-1 text-xs ${couponMsg.err ? "text-red-600" : "text-leaf font-semibold"}`}>
+                {couponMsg.text}
+              </p>
+            )}
+          </div>
+
           <div className="space-y-1 border-t pt-3 text-sm">
             <div className="flex justify-between">
               <span>সাবটোটাল</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between font-semibold text-leaf">
+                <span>কুপন ছাড় ({appliedCoupon?.code})</span>
+                <span>−{formatPrice(discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span>ডেলিভারি চার্জ</span>
               <span>{shipping === 0 ? <b className="text-leaf">ফ্রি</b> : formatPrice(shipping)}</span>
@@ -225,7 +293,7 @@ export default function CheckoutPage() {
             )}
             <div className="flex justify-between border-t pt-2 text-lg font-bold">
               <span>সর্বমোট</span>
-              <span className="text-ink">{formatPrice(subtotal + shipping)}</span>
+              <span className="text-ink">{formatPrice(grandTotal)}</span>
             </div>
           </div>
           <div className="rounded-md bg-brand-light p-3 text-xs text-stone-700">
@@ -239,7 +307,7 @@ export default function CheckoutPage() {
             disabled={loading}
             className="w-full rounded-md bg-ink py-3 text-base font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
           >
-            {loading ? "অপেক্ষা করুন…" : `অর্ডার কনফার্ম করুন (${formatPrice(subtotal + shipping)})`}
+            {loading ? "অপেক্ষা করুন…" : `অর্ডার কনফার্ম করুন (${formatPrice(grandTotal)})`}
           </button>
           <p className="text-center text-xs text-stone-500">মোট {toBnDigits(lines.length)}টি আইটেম · ক্যাশ অন ডেলিভারি</p>
         </div>

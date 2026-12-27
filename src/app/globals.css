@@ -20,3 +20,56 @@ body {
   background: #f7f6f2;
   color: #1c1917;
 }
+
+/* Admin dashboard scoped theme (defaults to dark mode matching dashboard spec) */
+.admin-shell {
+  --adm-bg: #111113;
+  --adm-sidebar: #161619;
+  --adm-card: #1b1b1f;
+  --adm-card-soft: #222227;
+  --adm-border: #2a2a31;
+  --adm-text: #f4f4f5;
+  --adm-muted: #9ca3af;
+  --adm-input: #141417;
+  --adm-hover: #27272d;
+  background: var(--adm-bg);
+  color: var(--adm-text);
+}
+
+.admin-shell[data-theme="light"] {
+  --adm-bg: #f4f4f6;
+  --adm-sidebar: #ffffff;
+  --adm-card: #ffffff;
+  --adm-card-soft: #f8f8fa;
+  --adm-border: #e4e4e7;
+  --adm-text: #18181b;
+  --adm-muted: #6b7280;
+  --adm-input: #ffffff;
+  --adm-hover: #f1f1f4;
+}
+
+.admin-card {
+  background: var(--adm-card);
+  border: 1px solid var(--adm-border);
+  color: var(--adm-text);
+}
+
+.admin-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-input);
+  color: var(--adm-text);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.admin-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.2);
+}
+
+.admin-input::placeholder {
+  color: var(--adm-muted);
+}

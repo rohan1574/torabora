@@ -1,3 +1,4 @@
+import { evaluateCoupon, mapCouponRow, type CouponRow } from "@/lib/coupon";
 import { BD_PHONE, deliveryCharge, type Zone } from "@/lib/order";
 import { getLiveCatalog, getLiveSiteSettings } from "@/lib/store";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -9,6 +10,7 @@ type Body = {
   address?: string;
   zone?: Zone;
   note?: string;
+  couponCode?: string;
   items?: { slug: string; qty: number }[];
 };
 
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
   const address = body.address?.trim() ?? "";
   const zone: Zone = body.zone === "outside" ? "outside" : "inside";
   const note = body.note?.trim() ?? "";
+  const requestedCoupon = (body.couponCode ?? "").trim().toUpperCase();
 
   if (!name || !address || !BD_PHONE.test(phone)) {
     return Response.json({ error: "নাম, সঠিক মোবাইল নম্বর ও ঠিকানা দিন" }, { status: 400 });
@@ -35,7 +38,6 @@ export async function POST(request: Request) {
     getLiveSiteSettings(),
   ]);
 
-  // দাম ও স্টক ক্লায়েন্ট থেকে না নিয়ে সার্ভারে ডাটাবেস থেকে পুনরায় হিসাব করা হচ্ছে।
   const lines = (body.items ?? []).flatMap((i) => {
     const p = products.find((x) => x.slug === i.slug);
     const qty = Math.floor(Number(i.qty));
@@ -49,12 +51,34 @@ export async function POST(request: Request) {
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const shipping = deliveryCharge(zone, subtotal, settings);
-  const total = subtotal + shipping;
+  const sb = getSupabaseAdmin();
+
+  let couponCode: string | null = null;
+  let discount = 0;
+  let matchedCoupon: { id: string; usedCount: number } | null = null;
+
+  if (requestedCoupon && sb) {
+    const { data: couponData } = await sb
+      .from("coupons")
+      .select("*")
+      .ilike("code", requestedCoupon)
+      .maybeSingle<CouponRow>();
+    if (couponData) {
+      const coupon = mapCouponRow(couponData);
+      const checked = evaluateCoupon(coupon, subtotal);
+      if (checked.ok) {
+        couponCode = coupon.code;
+        discount = checked.discount;
+        matchedCoupon = { id: coupon.id, usedCount: coupon.usedCount };
+      }
+    }
+  }
+
+  const total = Math.max(0, subtotal - discount) + shipping;
   const orderId = `TB${Date.now().toString().slice(-8)}`;
 
-  const sb = getSupabaseAdmin();
   if (sb) {
-    const { error } = await sb.from("orders").insert({
+    const payload = {
       order_id: orderId,
       payment_method: "COD",
       status: "pending",
@@ -65,21 +89,51 @@ export async function POST(request: Request) {
       note,
       items: lines,
       subtotal,
+      coupon_code: couponCode,
+      discount,
       shipping,
       total,
-    });
+    };
+    let { error } = await sb.from("orders").insert(payload);
+
+    // migration_v2.sql রান না করা থাকলেও অর্ডার যেন ব্যর্থ না হয়
+    if (error && /coupon_code|discount/.test(error.message)) {
+      const fallbackTotal = subtotal + shipping;
+      const res = await sb.from("orders").insert({
+        order_id: orderId,
+        payment_method: "COD",
+        status: "pending",
+        name,
+        phone,
+        address,
+        zone,
+        note: couponCode ? `${note} [Coupon: ${couponCode}]`.trim() : note,
+        items: lines,
+        subtotal,
+        shipping,
+        total: fallbackTotal,
+      });
+      error = res.error;
+    }
+
     if (error) {
       console.error("Failed to save order:", error);
       return Response.json({ error: "অর্ডার সেভ করা যায়নি। আবার চেষ্টা করুন।" }, { status: 500 });
     }
+
+    if (matchedCoupon) {
+      await sb
+        .from("coupons")
+        .update({ used_count: matchedCoupon.usedCount + 1 })
+        .eq("id", matchedCoupon.id);
+    }
   } else {
     console.log(
       "New Torabora COD order (DB not configured yet):",
-      JSON.stringify({ orderId, name, phone, address, zone, note, lines, subtotal, shipping, total }),
+      JSON.stringify({ orderId, name, phone, address, zone, note, lines, subtotal, couponCode, discount, shipping, total }),
     );
   }
 
-  // Telegram-এ ইনস্ট্যান্ট অর্ডার নোটিফিকেশন (সেটআপ করা থাকলে)
   try {
     await sendTelegramOrderAlert({
       orderId,
@@ -90,6 +144,8 @@ export async function POST(request: Request) {
       note,
       items: lines,
       subtotal,
+      couponCode,
+      discount,
       shipping,
       total,
       siteUrl: settings.url,
@@ -99,5 +155,5 @@ export async function POST(request: Request) {
     console.error("Telegram alert error:", err);
   }
 
-  return Response.json({ orderId, total, paymentMethod: "COD" });
+  return Response.json({ orderId, total, discount, couponCode, paymentMethod: "COD" });
 }

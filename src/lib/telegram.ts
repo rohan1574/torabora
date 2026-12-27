@@ -17,6 +17,8 @@ type TelegramOrderPayload = {
   note: string;
   items: OrderLine[];
   subtotal: number;
+  couponCode?: string | null;
+  discount?: number;
   shipping: number;
   total: number;
   siteUrl: string;
@@ -56,6 +58,9 @@ export async function sendTelegramOrderAlert(order: TelegramOrderPayload): Promi
     `🛍️ <b>পণ্যসমূহ:</b>`,
     itemText,
     ``,
+    order.discount && order.discount > 0
+      ? `🏷️ কুপন ছাড় (${escapeHtml(order.couponCode ?? "")}): −${formatPrice(order.discount)}`
+      : "",
     `ডেলিভারি: ${order.shipping === 0 ? "ফ্রি" : formatPrice(order.shipping)}`,
     `💰 <b>সর্বমোট: ${formatPrice(order.total)} (ক্যাশ অন ডেলিভারি)</b>`,
     ``,

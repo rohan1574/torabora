@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { getCatalog, getSiteSettings } from "@/lib/store";
+import { getActiveBanners, getActiveBundles, getCatalog, getSiteSettings } from "@/lib/store";
 import { HeroSlider } from "@/components/HeroSlider";
+import { BundleOffersSection } from "@/components/BundleOffersSection";
 import { ProductSection } from "@/components/ProductSection";
 import { ClockVisual } from "@/components/ClockVisual";
 
@@ -12,7 +13,12 @@ const features = [
 ];
 
 export default async function Home() {
-  const [{ categories, products }, settings] = await Promise.all([getCatalog(), getSiteSettings()]);
+  const [{ categories, products }, settings, banners, bundles] = await Promise.all([
+    getCatalog(),
+    getSiteSettings(),
+    getActiveBanners(),
+    getActiveBundles(),
+  ]);
   const featured = products.filter((p) => p.featured);
   const best = products.filter((p) => p.bestSeller);
   const offers = products.filter((p) => p.oldPrice && p.oldPrice > p.price).slice(0, 10);
@@ -20,7 +26,7 @@ export default async function Home() {
   return (
     <>
       <section className="container-x pt-4 sm:pt-6">
-        <HeroSlider />
+        <HeroSlider banners={banners} />
       </section>
 
       <section className="container-x grid grid-cols-2 gap-3 py-6 lg:grid-cols-4">
@@ -53,6 +59,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <BundleOffersSection bundles={bundles} />
 
       <ProductSection title="🔥 বেস্ট সেলার ঘড়ি" products={best} href="/shop" />
 

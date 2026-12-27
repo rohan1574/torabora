@@ -58,6 +58,8 @@ create table if not exists public.orders (
   note text not null default '',
   items jsonb not null default '[]'::jsonb,
   subtotal integer not null,
+  coupon_code text,
+  discount integer not null default 0,
   shipping integer not null,
   total integer not null,
   created_at timestamptz not null default now()

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalog, getSiteSettings } from "@/lib/store";
+import { getApprovedReviews, getCatalog, getSiteSettings } from "@/lib/store";
 import { discountPercent, formatPrice, toBnDigits } from "@/lib/format";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductActions } from "@/components/ProductActions";
+import { ProductReviews } from "@/components/ProductReviews";
 import { ProductSection } from "@/components/ProductSection";
 
 export async function generateStaticParams() {
@@ -21,7 +22,11 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
-  const [{ categories, products }, settings] = await Promise.all([getCatalog(), getSiteSettings()]);
+  const [{ categories, products }, settings, reviews] = await Promise.all([
+    getCatalog(),
+    getSiteSettings(),
+    getApprovedReviews(slug),
+  ]);
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
   const category = categories.find((c) => c.slug === p.category);
@@ -122,6 +127,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
         )}
       </div>
+      <ProductReviews productSlug={p.slug} initialReviews={reviews} />
       <ProductSection
         title="একই ক্যাটাগরির আরও ঘড়ি"
         products={related}

@@ -1,5 +1,8 @@
 import { requireAdmin } from "@/lib/admin-auth";
+import { deliveryCharge, type Zone } from "@/lib/order";
+import { getLiveCatalog, getLiveSiteSettings } from "@/lib/store";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { sendTelegramOrderAlert } from "@/lib/telegram";
 import type { OrderLine, OrderRecord, OrderStatus } from "@/lib/types";
 
 type OrderRow = {
@@ -13,6 +16,8 @@ type OrderRow = {
   note: string;
   items: unknown;
   subtotal: number;
+  coupon_code?: string | null;
+  discount?: number;
   shipping: number;
   total: number;
   created_at: string;
@@ -28,7 +33,7 @@ export async function GET() {
     .from("orders")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(300);
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
   const orders: OrderRecord[] = ((data as OrderRow[]) ?? []).map((r) => ({
@@ -42,9 +47,97 @@ export async function GET() {
     note: r.note || "",
     items: Array.isArray(r.items) ? (r.items as OrderLine[]) : [],
     subtotal: Number(r.subtotal),
+    couponCode: r.coupon_code ?? null,
+    discount: Number(r.discount ?? 0),
     shipping: Number(r.shipping),
     total: Number(r.total),
     createdAt: r.created_at,
   }));
   return Response.json({ orders });
+}
+
+export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  const sb = getSupabaseAdmin();
+  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+
+  let body: {
+    name?: string;
+    phone?: string;
+    address?: string;
+    zone?: Zone;
+    note?: string;
+    status?: OrderStatus;
+    items?: { slug: string; qty: number }[];
+  };
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+  }
+
+  const name = body.name?.trim() ?? "";
+  const phone = (body.phone ?? "").replace(/[\s-]/g, "");
+  const address = body.address?.trim() ?? "";
+  const zone: Zone = body.zone === "outside" ? "outside" : "inside";
+  const note = body.note?.trim() ?? "";
+  const status: OrderStatus =
+    body.status && ["pending", "confirmed", "shipped", "delivered", "cancelled"].includes(body.status)
+      ? body.status
+      : "confirmed";
+
+  if (!name || !phone || !address) {
+    return Response.json({ error: "নাম, ফোন ও ঠিকানা দিন।" }, { status: 400 });
+  }
+
+  const [{ products }, settings] = await Promise.all([getLiveCatalog(), getLiveSiteSettings()]);
+  const lines = (body.items ?? []).flatMap((i) => {
+    const p = products.find((x) => x.slug === i.slug);
+    const qty = Math.floor(Number(i.qty));
+    return p && qty > 0 && qty <= 50 ? [{ slug: p.slug, name: p.name, price: p.price, qty }] : [];
+  });
+  if (!lines.length) {
+    return Response.json({ error: "অন্তত ১টি ঘড়ি সিলেক্ট করুন।" }, { status: 400 });
+  }
+
+  const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  const shipping = deliveryCharge(zone, subtotal, settings);
+  const total = subtotal + shipping;
+  const orderId = `TB${Date.now().toString().slice(-8)}`;
+
+  const { error } = await sb.from("orders").insert({
+    order_id: orderId,
+    payment_method: "COD",
+    status,
+    name,
+    phone,
+    address,
+    zone,
+    note,
+    items: lines,
+    subtotal,
+    shipping,
+    total,
+  });
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+
+  try {
+    await sendTelegramOrderAlert({
+      orderId,
+      name,
+      phone,
+      address,
+      zone,
+      note: note ? `${note} (Admin entry)` : "Admin manual entry",
+      items: lines,
+      subtotal,
+      shipping,
+      total,
+      siteUrl: settings.url,
+      shopName: settings.nameEn,
+    });
+  } catch {}
+
+  return Response.json({ orderId, total }, { status: 201 });
 }

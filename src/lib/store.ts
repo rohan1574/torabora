@@ -8,7 +8,7 @@ import {
   type Product,
 } from "@/data/products";
 import { getSupabaseAdmin } from "./supabase";
-import type { SiteSettings } from "./types";
+import type { BannerRecord, BundleRecord, ReviewRecord, SiteSettings } from "./types";
 
 export type CategoryRow = {
   slug: string;
@@ -228,4 +228,196 @@ export async function getLiveSiteSettings(): Promise<SiteSettings> {
     .maybeSingle<SettingsRow>();
   if (error || !data) return siteConfig;
   return mapSettingsRow(data);
+}
+
+export const defaultBanners: BannerRecord[] = [
+  {
+    id: "default-1",
+    badge: "প্রিমিয়াম কালেকশন · ক্যাশ অন ডেলিভারি",
+    title: "সময় সাজুক রাজকীয় আভিজাত্যে",
+    subtitle: "নিঃশব্দ সুইপ কোয়ার্টজ মুভমেন্ট ও সোনালি ফিনিশের আধুনিক দেয়াল ঘড়ি।",
+    ctaText: "দেয়াল ঘড়ি দেখুন",
+    ctaHref: "/category/wall-clock",
+    bg: "linear-gradient(125deg,#121211 0%,#262118 55%,#7c5d18 100%)",
+    variant: "wall-roman",
+    dialColor: "#14241C",
+    frameColor: "#D4AF37",
+    handColor: "#F6E08D",
+    active: true,
+    sortOrder: 0,
+  },
+  {
+    id: "default-2",
+    badge: "ড্রয়িং রুমের শোভা · ২ বছরের ওয়ারেন্টি",
+    title: "লাক্সারি সানবার্স্ট কালেকশন",
+    subtitle: "বিয়ে, গৃহপ্রবেশ বা অফিস ডেকোরেশনের জন্য সেরা স্টেটমেন্ট ওয়াল ক্লক।",
+    ctaText: "লাক্সারি ঘড়ি কিনুন",
+    ctaHref: "/category/luxury-clock",
+    bg: "linear-gradient(125deg,#1c1917 0%,#3a2e14 60%,#b8860b 100%)",
+    variant: "wall-sunburst",
+    dialColor: "#1C1917",
+    frameColor: "#E2BE57",
+    handColor: "#F6E08D",
+    active: true,
+    sortOrder: 1,
+  },
+  {
+    id: "default-3",
+    badge: "আধুনিক প্রযুক্তি · সারা দেশে ডেলিভারি",
+    title: "ইসলামিক আজান ও ডিজিটাল LED",
+    subtitle: "৫ ওয়াক্ত নামাজের সময়, হিজরি তারিখ ও অটো-ব্রাইটনেসসহ স্মার্ট ঘড়ি।",
+    ctaText: "এখনই অর্ডার করুন",
+    ctaHref: "/category/islamic-clock",
+    bg: "linear-gradient(125deg,#0B1F16 0%,#1B4332 60%,#2D6A4F 100%)",
+    variant: "islamic-azan",
+    dialColor: "#0F2A1E",
+    frameColor: "#C59B27",
+    handColor: "#86EFAC",
+    active: true,
+    sortOrder: 2,
+  },
+];
+
+type BannerRow = {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  cta_text: string;
+  cta_href: string;
+  bg: string;
+  image: string | null;
+  variant: string;
+  dial_color: string;
+  frame_color: string;
+  hand_color: string;
+  active: boolean;
+  sort_order: number;
+};
+
+type BundleRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  product_slugs: unknown;
+  bundle_price: number;
+  regular_price: number;
+  image: string | null;
+  active: boolean;
+  sort_order: number;
+  created_at: string;
+};
+
+type ReviewRow = {
+  id: string;
+  product_slug: string;
+  customer_name: string;
+  rating: number;
+  comment: string;
+  approved: boolean;
+  created_at: string;
+};
+
+export function mapBannerRow(r: BannerRow): BannerRecord {
+  const variant = validVariants.has(r.variant as ClockVariant)
+    ? (r.variant as ClockVariant)
+    : "wall-roman";
+  return {
+    id: r.id,
+    badge: r.badge || "",
+    title: r.title,
+    subtitle: r.subtitle || "",
+    ctaText: r.cta_text || "এখনই দেখুন",
+    ctaHref: r.cta_href || "/shop",
+    bg: r.bg || "linear-gradient(125deg,#121211 0%,#262118 55%,#7c5d18 100%)",
+    image: r.image || undefined,
+    variant,
+    dialColor: r.dial_color || "#14241C",
+    frameColor: r.frame_color || "#D4AF37",
+    handColor: r.hand_color || "#F6E08D",
+    active: Boolean(r.active),
+    sortOrder: Number(r.sort_order) || 0,
+  };
+}
+
+export function mapBundleRow(r: BundleRow): BundleRecord {
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    description: r.description || "",
+    productSlugs: toStringArray(r.product_slugs),
+    bundlePrice: Number(r.bundle_price) || 0,
+    regularPrice: Number(r.regular_price) || 0,
+    image: r.image || undefined,
+    active: Boolean(r.active),
+    sortOrder: Number(r.sort_order) || 0,
+    createdAt: r.created_at,
+  };
+}
+
+export function mapReviewRow(r: ReviewRow): ReviewRecord {
+  return {
+    id: r.id,
+    productSlug: r.product_slug,
+    customerName: r.customer_name,
+    rating: Number(r.rating) || 5,
+    comment: r.comment,
+    approved: Boolean(r.approved),
+    createdAt: r.created_at,
+  };
+}
+
+export async function getActiveBanners(): Promise<BannerRecord[]> {
+  "use cache";
+  cacheTag("banners");
+  cacheLife("minutes");
+
+  const sb = getSupabaseAdmin();
+  if (!sb) return defaultBanners;
+
+  const { data, error } = await sb
+    .from("banners")
+    .select("*")
+    .eq("active", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error || !data || data.length === 0) return defaultBanners;
+  return (data as BannerRow[]).map(mapBannerRow);
+}
+
+export async function getActiveBundles(): Promise<BundleRecord[]> {
+  "use cache";
+  cacheTag("bundles");
+  cacheLife("minutes");
+
+  const sb = getSupabaseAdmin();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("bundles")
+    .select("*")
+    .eq("active", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error || !data) return [];
+  return (data as BundleRow[]).map(mapBundleRow);
+}
+
+export async function getApprovedReviews(productSlug: string): Promise<ReviewRecord[]> {
+  "use cache";
+  cacheTag("reviews");
+  cacheLife("minutes");
+
+  const sb = getSupabaseAdmin();
+  if (!sb) return [];
+  const { data, error } = await sb
+    .from("reviews")
+    .select("*")
+    .eq("product_slug", productSlug)
+    .eq("approved", true)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error || !data) return [];
+  return (data as ReviewRow[]).map(mapReviewRow);
 }

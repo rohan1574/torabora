@@ -1,3 +1,5 @@
+import type { ClockVariant } from "@/data/products";
+
 export type SiteSettings = {
   name: string;
   nameEn: string;
@@ -41,9 +43,65 @@ export type OrderRecord = {
   note: string;
   items: OrderLine[];
   subtotal: number;
+  couponCode?: string | null;
+  discount: number;
   shipping: number;
   total: number;
   createdAt: string;
+};
+
+export type ReviewRecord = {
+  id: string;
+  productSlug: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  approved: boolean;
+  createdAt: string;
+};
+
+export type BundleRecord = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  productSlugs: string[];
+  bundlePrice: number;
+  regularPrice: number;
+  image?: string;
+  active: boolean;
+  sortOrder: number;
+  createdAt: string;
+};
+
+export type CouponRecord = {
+  id: string;
+  code: string;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  minOrder: number;
+  maxUses: number | null;
+  usedCount: number;
+  expiresAt: string | null;
+  active: boolean;
+  createdAt: string;
+};
+
+export type BannerRecord = {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  ctaText: string;
+  ctaHref: string;
+  bg: string;
+  image?: string;
+  variant: ClockVariant;
+  dialColor: string;
+  frameColor: string;
+  handColor: string;
+  active: boolean;
+  sortOrder: number;
 };
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
