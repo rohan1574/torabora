@@ -269,9 +269,21 @@ export function AdminProductsTab({
             <label className="block">
               <span className="mb-1 block text-xs text-[var(--adm-muted)]">Category *</span>
               <select required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="admin-input">
-                {categories.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.emoji} {c.name}</option>
-                ))}
+                {categories
+                  .filter((c) => !c.parentSlug)
+                  .map((main) => {
+                    const subs = categories.filter((c) => c.parentSlug === main.slug);
+                    return (
+                      <optgroup key={main.slug} label={`${main.emoji} ${main.name}`}>
+                        <option value={main.slug}>{main.emoji} {main.name} (Main)</option>
+                        {subs.map((sub) => (
+                          <option key={sub.slug} value={sub.slug}>
+                            ↳ {sub.emoji} {sub.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
               </select>
             </label>
             <label className="block">

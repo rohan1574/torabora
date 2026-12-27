@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-store";
+import { getMainCategories, getSubcategories } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
 import { useStore } from "./StoreProvider";
 import { Logo } from "./Logo";
@@ -12,6 +13,7 @@ import { CartIcon, CloseIcon, MenuIcon, PhoneIcon, SearchIcon } from "./icons";
 
 export function Header() {
   const { settings, categories } = useStore();
+  const mainCategories = getMainCategories(categories);
   const { count, subtotal } = useCart();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -100,16 +102,37 @@ export function Header() {
           </li>
           <li>
             <Link href="/shop" className="block px-3 py-2.5 hover:bg-brand-dark hover:text-white">
-              All Clocks
+              All Products
             </Link>
           </li>
-          {categories.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/category/${c.slug}`} className="block px-3 py-2.5 hover:bg-brand-dark hover:text-white">
-                {c.name}
-              </Link>
-            </li>
-          ))}
+          {mainCategories.map((c) => {
+            const subs = getSubcategories(categories, c.slug);
+            return (
+              <li key={c.slug} className="group relative">
+                <Link
+                  href={`/category/${c.slug}`}
+                  className="flex items-center gap-1 px-3 py-2.5 hover:bg-brand-dark hover:text-white"
+                >
+                  <span>{c.name}</span>
+                  {subs.length > 0 && <span className="text-[10px] opacity-70">▾</span>}
+                </Link>
+                {subs.length > 0 && (
+                  <div className="invisible absolute top-full left-0 z-50 min-w-52 rounded-b-xl border border-stone-200 bg-white py-2 text-stone-800 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
+                    {subs.map((sub) => (
+                      <Link
+                        key={sub.slug}
+                        href={`/category/${sub.slug}`}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium hover:bg-brand-light hover:text-brand-dark"
+                      >
+                        <span>{sub.emoji}</span>
+                        <span>{sub.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })}
           <li className="ml-auto">
             <Link href="/about" className="block px-3 py-2.5 text-[#e6c465] hover:bg-brand-dark hover:text-white">
               About
@@ -144,13 +167,27 @@ export function Header() {
                   🛍️ All Clocks
                 </Link>
               </li>
-              {categories.map((c) => (
-                <li key={c.slug}>
-                  <Link href={`/category/${c.slug}`} className="block px-5 py-3 hover:bg-brand-light">
-                    {c.emoji} {c.name}
-                  </Link>
-                </li>
-              ))}
+              {mainCategories.map((c) => {
+                const subs = getSubcategories(categories, c.slug);
+                return (
+                  <li key={c.slug}>
+                    <Link href={`/category/${c.slug}`} className="block px-5 py-2.5 font-semibold hover:bg-brand-light">
+                      {c.emoji} {c.name}
+                    </Link>
+                    {subs.length > 0 && (
+                      <ul className="border-l border-stone-200 ml-8 mb-1 space-y-0.5">
+                        {subs.map((sub) => (
+                          <li key={sub.slug}>
+                            <Link href={`/category/${sub.slug}`} className="block px-3 py-1.5 text-sm text-stone-600 hover:bg-brand-light hover:text-brand-dark">
+                              {sub.emoji} {sub.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
               <li>
                 <Link href="/about" className="block px-5 py-3 hover:bg-brand-light">
                   ℹ️ About Us

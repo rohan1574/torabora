@@ -20,6 +20,8 @@ export type Category = {
   name: string;
   emoji: string;
   color: string;
+  parentSlug?: string | null;
+  sortOrder?: number;
 };
 
 export type Product = {
@@ -50,14 +52,21 @@ export type Product = {
 };
 
 export const categories: Category[] = [
-  { slug: "wall-clock", name: "Wall Clocks", emoji: "🕰️", color: "#F5EFE0" },
-  { slug: "wooden-clock", name: "Wooden Clocks", emoji: "🪵", color: "#F3E8D8" },
-  { slug: "table-clock", name: "Table Clocks", emoji: "⏲️", color: "#EAEFF5" },
-  { slug: "alarm-clock", name: "Alarm Clocks", emoji: "⏰", color: "#F7EAE8" },
-  { slug: "digital-clock", name: "Digital LED", emoji: "📟", color: "#E6ECEF" },
-  { slug: "vintage-clock", name: "Vintage Clocks", emoji: "🏛️", color: "#EFE8DC" },
-  { slug: "luxury-clock", name: "Luxury Clocks", emoji: "✨", color: "#F5EED6" },
-  { slug: "islamic-clock", name: "Islamic Clocks", emoji: "🕌", color: "#E6F0EA" },
+  // Main Categories
+  { slug: "fashion", name: "Fashion", emoji: "👕", color: "#F5EBF0", parentSlug: null, sortOrder: 1 },
+  { slug: "electronics", name: "Electronics", emoji: "💻", color: "#E8EFF8", parentSlug: null, sortOrder: 2 },
+  { slug: "gadgets", name: "Gadgets", emoji: "🎧", color: "#ECEAF8", parentSlug: null, sortOrder: 3 },
+  { slug: "dry-foods", name: "Dry Foods", emoji: "🥜", color: "#F6EFE2", parentSlug: null, sortOrder: 4 },
+  { slug: "home-decor", name: "Home Decor", emoji: "🏠", color: "#EAF2EC", parentSlug: null, sortOrder: 5 },
+  // Subcategories under Home Decor
+  { slug: "wall-clock", name: "Wall Clocks", emoji: "🕰️", color: "#F5EFE0", parentSlug: "home-decor", sortOrder: 1 },
+  { slug: "wooden-clock", name: "Wooden Clocks", emoji: "🪵", color: "#F3E8D8", parentSlug: "home-decor", sortOrder: 2 },
+  { slug: "table-clock", name: "Table Clocks", emoji: "⏲️", color: "#EAEFF5", parentSlug: "home-decor", sortOrder: 3 },
+  { slug: "alarm-clock", name: "Alarm Clocks", emoji: "⏰", color: "#F7EAE8", parentSlug: "home-decor", sortOrder: 4 },
+  { slug: "digital-clock", name: "Digital LED", emoji: "📟", color: "#E6ECEF", parentSlug: "home-decor", sortOrder: 5 },
+  { slug: "vintage-clock", name: "Vintage Clocks", emoji: "🏛️", color: "#EFE8DC", parentSlug: "home-decor", sortOrder: 6 },
+  { slug: "luxury-clock", name: "Luxury Clocks", emoji: "✨", color: "#F5EED6", parentSlug: "home-decor", sortOrder: 7 },
+  { slug: "islamic-clock", name: "Islamic Clocks", emoji: "🕌", color: "#E6F0EA", parentSlug: "home-decor", sortOrder: 8 },
 ];
 
 const P = (p: Product) => p;

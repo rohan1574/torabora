@@ -1,15 +1,17 @@
 -- Torabora (টোরাবোরা) — Supabase Database Schema
 -- Supabase Dashboard → SQL Editor → New query → নিচের পুরো কোড পেস্ট করে "Run" দিন।
 
--- ১. ক্যাটাগরি টেবিল
+-- ১. ক্যাটাগরি টেবিল (parent_slug = NULL হলে Main Category, নাহলে Subcategory)
 create table if not exists public.categories (
   slug text primary key,
   name text not null,
-  emoji text not null default '🕰️',
+  emoji text not null default '🛍️',
   color text not null default '#F5EFE0',
+  parent_slug text references public.categories(slug) on update cascade on delete set null,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+create index if not exists idx_categories_parent on public.categories(parent_slug);
 
 -- ২. প্রোডাক্ট (ঘড়ি) টেবিল
 create table if not exists public.products (

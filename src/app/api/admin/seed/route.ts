@@ -18,7 +18,8 @@ export async function POST() {
     name: c.name,
     emoji: c.emoji,
     color: c.color,
-    sort_order: idx,
+    parent_slug: c.parentSlug ?? null,
+    sort_order: c.sortOrder ?? idx,
   }));
   const catRes = await sb.from("categories").upsert(catRows, { onConflict: "slug", ignoreDuplicates: true });
   if (catRes.error) return Response.json({ error: catRes.error.message }, { status: 500 });

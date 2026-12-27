@@ -11,7 +11,13 @@ export async function PATCH(request: Request, { params }: Ctx) {
   if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { slug } = await params;
-  let body: { name?: string; emoji?: string; color?: string; sort_order?: number };
+  let body: {
+    name?: string;
+    emoji?: string;
+    color?: string;
+    parentSlug?: string | null;
+    sort_order?: number;
+  };
   try {
     body = await request.json();
   } catch {
@@ -20,8 +26,15 @@ export async function PATCH(request: Request, { params }: Ctx) {
 
   const update: Record<string, unknown> = {};
   if (typeof body.name === "string" && body.name.trim()) update.name = body.name.trim();
-  if (typeof body.emoji === "string") update.emoji = body.emoji.trim() || "🕰️";
+  if (typeof body.emoji === "string") update.emoji = body.emoji.trim() || "🛍️";
   if (typeof body.color === "string") update.color = body.color.trim() || "#F5EFE0";
+  if ("parentSlug" in body) {
+    const p = body.parentSlug?.trim() || null;
+    if (p === slug) {
+      return Response.json({ error: "A category cannot be its own parent." }, { status: 400 });
+    }
+    update.parent_slug = p;
+  }
   if (body.sort_order !== undefined && Number.isFinite(Number(body.sort_order))) {
     update.sort_order = Math.floor(Number(body.sort_order));
   }

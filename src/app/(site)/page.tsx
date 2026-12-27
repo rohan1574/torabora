@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getMainCategories, getSubcategories } from "@/lib/categories";
 import { getActiveBanners, getActiveBundles, getCatalog, getSiteSettings } from "@/lib/store";
 import { HeroSlider } from "@/components/HeroSlider";
 import { BundleOffersSection } from "@/components/BundleOffersSection";
@@ -41,24 +42,33 @@ export default async function Home() {
         ))}
       </section>
 
-      {categories.length > 0 && (
-        <section className="container-x py-4">
-          <h2 className="mb-4 text-center text-xl font-bold text-ink sm:text-2xl">Shop by Category</h2>
-          <div className="grid grid-cols-4 gap-3 sm:gap-4 lg:grid-cols-8">
-            {categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/category/${c.slug}`}
-                className="group flex flex-col items-center gap-2 rounded-xl border border-stone-200/70 p-3 text-center transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md"
-                style={{ background: c.color }}
-              >
-                <span className="text-3xl transition-transform group-hover:scale-110 sm:text-4xl">{c.emoji}</span>
-                <span className="text-xs font-semibold text-ink sm:text-sm">{c.name}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {categories.length > 0 && (() => {
+        const mainCats = getMainCategories(categories);
+        return (
+          <section className="container-x py-4">
+            <h2 className="mb-4 text-center text-xl font-bold text-ink sm:text-2xl">Shop by Category</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+              {mainCats.map((c) => {
+                const subCount = getSubcategories(categories, c.slug).length;
+                return (
+                  <Link
+                    key={c.slug}
+                    href={`/category/${c.slug}`}
+                    className="group flex flex-col items-center gap-2 rounded-2xl border border-stone-200/80 p-5 text-center transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md"
+                    style={{ background: c.color }}
+                  >
+                    <span className="text-4xl transition-transform group-hover:scale-110 sm:text-5xl">{c.emoji}</span>
+                    <span className="text-sm font-bold text-ink sm:text-base">{c.name}</span>
+                    {subCount > 0 && (
+                      <span className="text-[11px] text-stone-600">{subCount} subcategories</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
 
       <BundleOffersSection bundles={bundles} />
 

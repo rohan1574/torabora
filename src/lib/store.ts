@@ -15,6 +15,7 @@ export type CategoryRow = {
   name: string;
   emoji: string;
   color: string;
+  parent_slug?: string | null;
   sort_order: number;
 };
 
@@ -188,7 +189,14 @@ export async function getCatalog(): Promise<{ categories: Category[]; products: 
   }
 
   return {
-    categories: cats.map((c) => ({ slug: c.slug, name: c.name, emoji: c.emoji, color: c.color })),
+    categories: cats.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      emoji: c.emoji,
+      color: c.color,
+      parentSlug: c.parent_slug ?? null,
+      sortOrder: c.sort_order ?? 0,
+    })),
     products: prods.map(mapProductRow),
   };
 }
@@ -213,7 +221,14 @@ export async function getLiveCatalog(): Promise<{ categories: Category[]; produc
     return { categories: seedCategories, products: seedProducts };
   }
   return {
-    categories: cats.map((c) => ({ slug: c.slug, name: c.name, emoji: c.emoji, color: c.color })),
+    categories: cats.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      emoji: c.emoji,
+      color: c.color,
+      parentSlug: c.parent_slug ?? null,
+      sortOrder: c.sort_order ?? 0,
+    })),
     products: prods.map(mapProductRow),
   };
 }

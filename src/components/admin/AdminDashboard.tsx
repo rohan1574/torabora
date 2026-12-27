@@ -75,6 +75,7 @@ export function AdminDashboard({
   const [coupons, setCoupons] = useState<CouponRecord[]>([]);
   const [banners, setBanners] = useState<BannerRecord[]>([]);
   const [migrationMissing, setMigrationMissing] = useState(false);
+  const [subcatMigrationMissing, setSubcatMigrationMissing] = useState(false);
   const [settings, setSettings] = useState<SiteSettings>(initialSettings);
   const [loading, setLoading] = useState(dbConfigured);
   const [seeding, setSeeding] = useState(false);
@@ -154,6 +155,7 @@ export function AdminDashboard({
       const nextOrders: OrderRecord[] = res.ordData.orders ?? [];
       seenOrderIds.current = new Set(nextOrders.map((o) => o.orderId));
       setCategories(res.catData.categories ?? []);
+      setSubcatMigrationMissing(Boolean(res.catData.subcategoryMigrationMissing));
       setProducts(res.prodData.products ?? []);
       setOrders(nextOrders);
       if (res.setData.settings) setSettings(res.setData.settings);
@@ -538,6 +540,7 @@ export function AdminDashboard({
             <AdminCategoriesTab
               categories={categories}
               dbConfigured={dbConfigured}
+              migrationMissing={subcatMigrationMissing}
               onReload={loadAll}
               notify={notify}
             />

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { getMainCategories } from "@/lib/categories";
 import { useStore } from "./StoreProvider";
 import { Logo } from "./Logo";
 
 export function Footer() {
   const { settings, categories } = useStore();
+  const mainCategories = getMainCategories(categories);
   return (
     <footer className="mt-12 bg-ink pb-20 text-stone-300 lg:pb-0">
       <div className="container-x grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -27,7 +29,7 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-bold text-white">Categories</h3>
           <ul className="space-y-2 text-sm">
-            {categories.map((c) => (
+            {mainCategories.map((c) => (
               <li key={c.slug}>
                 <Link href={`/category/${c.slug}`} className="hover:text-[#e6c465]">
                   {c.name}
