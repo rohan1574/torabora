@@ -8,7 +8,7 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { data, error } = await sb
     .from("bundles")
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: {
     title?: string;
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const title = body.title?.trim() ?? "";
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const bundlePrice = Math.max(0, Math.round(Number(body.bundlePrice) || 0));
   const regularPrice = Math.max(0, Math.round(Number(body.regularPrice) || 0));
   if (!title || productSlugs.length === 0 || bundlePrice <= 0) {
-    return Response.json({ error: "টাইটেল, ঘড়ি এবং বান্ডেল দাম দিন।" }, { status: 400 });
+    return Response.json({ error: "Title, products, and bundle price are required." }, { status: 400 });
   }
 
   const slug = body.slug?.trim() ? toSlug(body.slug, "bundle") : toSlug(title, "bundle");

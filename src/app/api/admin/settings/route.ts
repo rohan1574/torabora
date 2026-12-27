@@ -15,13 +15,13 @@ export async function PUT(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: Partial<SiteSettings>;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const current = await getLiveSiteSettings();

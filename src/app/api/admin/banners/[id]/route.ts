@@ -8,21 +8,21 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { id } = await params;
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const update: Record<string, unknown> = {};
   if (typeof body.badge === "string") update.badge = body.badge.trim();
   if (typeof body.title === "string" && body.title.trim()) update.title = body.title.trim();
   if (typeof body.subtitle === "string") update.subtitle = body.subtitle.trim();
-  if (typeof body.ctaText === "string") update.cta_text = body.ctaText.trim() || "এখনই দেখুন";
+  if (typeof body.ctaText === "string") update.cta_text = body.ctaText.trim() || "Shop Now";
   if (typeof body.ctaHref === "string") update.cta_href = body.ctaHref.trim() || "/shop";
   if (typeof body.bg === "string") update.bg = body.bg.trim();
   if ("image" in body) update.image = typeof body.image === "string" && body.image.trim() ? body.image.trim() : null;
@@ -45,7 +45,7 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { id } = await params;
   const { error } = await sb.from("banners").delete().eq("id", id);

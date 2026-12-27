@@ -6,7 +6,7 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { data, error } = await sb
     .from("coupons")
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: {
     code?: string;
@@ -39,17 +39,17 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const code = (body.code ?? "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   const discountType = body.discountType === "percent" ? "percent" : "fixed";
   const discountValue = Math.round(Number(body.discountValue) || 0);
   if (!code || discountValue <= 0) {
-    return Response.json({ error: "সঠিক কুপন কোড ও ডিসকাউন্ট মান দিন।" }, { status: 400 });
+    return Response.json({ error: "Valid coupon code and discount value are required." }, { status: 400 });
   }
   if (discountType === "percent" && discountValue > 100) {
-    return Response.json({ error: "শতকরা ছাড় ১০০%-এর বেশি হতে পারবে না।" }, { status: 400 });
+    return Response.json({ error: "Percentage discount cannot exceed 100%." }, { status: 400 });
   }
 
   const { data, error } = await sb
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     .single();
   if (error) {
     return Response.json(
-      { error: error.code === "23505" ? "এই কুপন কোডটি আগে থেকেই আছে।" : error.message },
+      { error: error.code === "23505" ? "This coupon code already exists." : error.message },
       { status: error.code === "23505" ? 409 : 500 },
     );
   }

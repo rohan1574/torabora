@@ -328,7 +328,7 @@ export function mapBannerRow(r: BannerRow): BannerRecord {
     badge: r.badge || "",
     title: r.title,
     subtitle: r.subtitle || "",
-    ctaText: r.cta_text || "এখনই দেখুন",
+    ctaText: r.cta_text || "Shop Now",
     ctaHref: r.cta_href || "/shop",
     bg: r.bg || "linear-gradient(125deg,#121211 0%,#262118 55%,#7c5d18 100%)",
     image: r.image || undefined,

@@ -7,7 +7,7 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { data, error } = await sb
     .from("banners")
@@ -27,17 +27,17 @@ export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const title = typeof body.title === "string" ? body.title.trim() : "";
-  if (!title) return Response.json({ error: "ব্যানারের শিরোনাম দিন।" }, { status: 400 });
+  if (!title) return Response.json({ error: "Banner title is required." }, { status: 400 });
 
   const { data, error } = await sb
     .from("banners")
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       badge: typeof body.badge === "string" ? body.badge.trim() : "",
       title,
       subtitle: typeof body.subtitle === "string" ? body.subtitle.trim() : "",
-      cta_text: typeof body.ctaText === "string" && body.ctaText.trim() ? body.ctaText.trim() : "এখনই দেখুন",
+      cta_text: typeof body.ctaText === "string" && body.ctaText.trim() ? body.ctaText.trim() : "Shop Now",
       cta_href: typeof body.ctaHref === "string" && body.ctaHref.trim() ? body.ctaHref.trim() : "/shop",
       bg: typeof body.bg === "string" && body.bg.trim() ? body.bg.trim() : "linear-gradient(125deg,#121211 0%,#262118 55%,#7c5d18 100%)",
       image: typeof body.image === "string" && body.image.trim() ? body.image.trim() : null,

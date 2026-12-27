@@ -27,7 +27,7 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { data, error } = await sb
     .from("orders")
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: {
     name?: string;
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const name = body.name?.trim() ?? "";
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       : "confirmed";
 
   if (!name || !phone || !address) {
-    return Response.json({ error: "নাম, ফোন ও ঠিকানা দিন।" }, { status: 400 });
+    return Response.json({ error: "Name, phone, and address are required." }, { status: 400 });
   }
 
   const [{ products }, settings] = await Promise.all([getLiveCatalog(), getLiveSiteSettings()]);
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     return p && qty > 0 && qty <= 50 ? [{ slug: p.slug, name: p.name, price: p.price, qty }] : [];
   });
   if (!lines.length) {
-    return Response.json({ error: "অন্তত ১টি ঘড়ি সিলেক্ট করুন।" }, { status: 400 });
+    return Response.json({ error: "Please select at least 1 product." }, { status: 400 });
   }
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);

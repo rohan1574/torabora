@@ -8,14 +8,14 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { slug } = await params;
   let body: { name?: string; emoji?: string; color?: string; sort_order?: number };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const update: Record<string, unknown> = {};
@@ -43,14 +43,14 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { slug } = await params;
   const { error } = await sb.from("categories").delete().eq("slug", slug);
   if (error) {
     if (error.code === "23503") {
       return Response.json(
-        { error: "এই ক্যাটাগরিতে এখনো ঘড়ি আছে। আগে ঘড়িগুলো অন্য ক্যাটাগরিতে সরান বা মুছুন।" },
+        { error: "This category still has products. Move or delete them first." },
         { status: 409 },
       );
     }

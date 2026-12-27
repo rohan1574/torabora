@@ -76,13 +76,13 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 export async function requireAdmin(): Promise<Response | null> {
   if (!isAdminPasswordConfigured()) {
     return Response.json(
-      { error: "সার্ভারে ADMIN_PASSWORD সেট করা হয়নি।" },
+      { error: "ADMIN_PASSWORD is not configured on the server." },
       { status: 503 },
     );
   }
   const ok = await isAdminAuthenticated();
   if (!ok) {
-    return Response.json({ error: "অনুমতি নেই। আবার লগইন করুন।" }, { status: 401 });
+    return Response.json({ error: "Unauthorized. Please sign in again." }, { status: 401 });
   }
   return null;
 }

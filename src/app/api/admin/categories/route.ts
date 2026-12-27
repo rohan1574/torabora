@@ -7,7 +7,7 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { data, error } = await sb
     .from("categories")
@@ -22,22 +22,22 @@ export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: { slug?: string; name?: string; emoji?: string; color?: string; sort_order?: number };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const name = body.name?.trim() ?? "";
-  if (!name) return Response.json({ error: "ক্যাটাগরির নাম দিন।" }, { status: 400 });
+  if (!name) return Response.json({ error: "Category name is required." }, { status: 400 });
 
   const rawSlug = body.slug?.trim();
   const slug = rawSlug ? toSlug(rawSlug, "cat") : toSlug(name, "cat");
   if (!isValidSlug(slug)) {
-    return Response.json({ error: "সঠিক slug দিন (ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও -)" }, { status: 400 });
+    return Response.json({ error: "Invalid slug (use lowercase letters, numbers, and -)." }, { status: 400 });
   }
 
   const emoji = body.emoji?.trim() || "🕰️";
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     .single();
   if (error) {
     return Response.json(
-      { error: error.code === "23505" ? "এই slug আগে থেকেই আছে।" : error.message },
+      { error: error.code === "23505" ? "This slug already exists." : error.message },
       { status: error.code === "23505" ? 409 : 500 },
     );
   }

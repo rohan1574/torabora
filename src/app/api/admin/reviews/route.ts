@@ -7,7 +7,7 @@ export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { data, error } = await sb
     .from("reviews")
@@ -27,13 +27,13 @@ export async function POST(request: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   let body: { productSlug?: string; customerName?: string; rating?: number; comment?: string; approved?: boolean };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const productSlug = body.productSlug?.trim() ?? "";
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const rating = Math.min(5, Math.max(1, Math.round(Number(body.rating) || 5)));
 
   if (!productSlug || !customerName || !comment) {
-    return Response.json({ error: "ঘড়ি, নাম ও রিভিউ লিখুন।" }, { status: 400 });
+    return Response.json({ error: "Product, customer name, and review are required." }, { status: 400 });
   }
 
   const { data, error } = await sb

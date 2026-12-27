@@ -9,14 +9,14 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { slug } = await params;
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -27,7 +27,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const val = body.oldPrice;
     update.old_price = val !== null && val !== undefined && String(val) !== "" && Number(val) > 0 ? Math.round(Number(val)) : null;
   }
-  if (typeof body.unit === "string") update.unit = body.unit.trim() || "১২ ইঞ্চি";
+  if (typeof body.unit === "string") update.unit = body.unit.trim() || "12 inch";
   if (typeof body.emoji === "string") update.emoji = body.emoji.trim() || "🕰️";
   if (typeof body.variant === "string") update.variant = body.variant.trim() || "wall-minimal";
   if (typeof body.dialColor === "string") update.dial_color = body.dialColor.trim();
@@ -62,7 +62,7 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { slug } = await params;
   const { error } = await sb.from("products").delete().eq("slug", slug);

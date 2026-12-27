@@ -433,7 +433,7 @@ export function AdminProductsTab({
                       <div>
                         <p className="font-semibold">{p.name}</p>
                         <p className="text-xs text-[var(--adm-muted)]">
-                          {p.unit} {p.bestSeller ? "· 🔥 বেস্ট" : ""} {p.featured ? "· ⭐ জনপ্রিয়" : ""}
+                          {p.unit} {p.bestSeller ? "· 🔥 Best" : ""} {p.featured ? "· ⭐ Featured" : ""}
                         </p>
                       </div>
                     </div>

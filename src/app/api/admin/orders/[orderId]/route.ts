@@ -9,18 +9,18 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { orderId } = await params;
   let body: { status?: string };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
   const status = String(body.status ?? "") as OrderStatus;
   if (!VALID_STATUS.has(status)) {
-    return Response.json({ error: "অবৈধ স্ট্যাটাস।" }, { status: 400 });
+    return Response.json({ error: "Invalid order status." }, { status: 400 });
   }
 
   const { error } = await sb.from("orders").update({ status }).eq("order_id", orderId);
@@ -32,7 +32,7 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "Supabase সেটআপ করা হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Supabase is not configured." }, { status: 503 });
 
   const { orderId } = await params;
   const { error } = await sb.from("orders").delete().eq("order_id", orderId);

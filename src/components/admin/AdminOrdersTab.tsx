@@ -49,7 +49,7 @@ export function AdminOrdersTab({
       notify(`Order ${orderId} status updated!`);
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
@@ -64,7 +64,7 @@ export function AdminOrdersTab({
       notify("Order deleted.");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
