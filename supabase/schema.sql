@@ -88,7 +88,11 @@ create table if not exists public.site_settings (
   updated_at timestamptz not null default now()
 );
 
--- ৫. Row Level Security (RLS)
+-- ৫. Permissions (grants) + Row Level Security (RLS)
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on table public.categories, public.products, public.orders, public.site_settings to service_role;
+grant select on table public.categories, public.products, public.site_settings to anon, authenticated;
+
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
 alter table public.orders enable row level security;
@@ -109,3 +113,7 @@ create policy "public_read_site_settings" on public.site_settings for select usi
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
 on conflict (id) do update set public = true;
+
+drop policy if exists "public_read_product_images" on storage.objects;
+create policy "public_read_product_images" on storage.objects
+  for select using (bucket_id = 'product-images');

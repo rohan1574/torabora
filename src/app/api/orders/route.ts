@@ -1,6 +1,7 @@
 import { BD_PHONE, deliveryCharge, type Zone } from "@/lib/order";
 import { getLiveCatalog, getLiveSiteSettings } from "@/lib/store";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { sendTelegramOrderAlert } from "@/lib/telegram";
 
 type Body = {
   name?: string;
@@ -76,6 +77,26 @@ export async function POST(request: Request) {
       "New Torabora COD order (DB not configured yet):",
       JSON.stringify({ orderId, name, phone, address, zone, note, lines, subtotal, shipping, total }),
     );
+  }
+
+  // Telegram-এ ইনস্ট্যান্ট অর্ডার নোটিফিকেশন (সেটআপ করা থাকলে)
+  try {
+    await sendTelegramOrderAlert({
+      orderId,
+      name,
+      phone,
+      address,
+      zone,
+      note,
+      items: lines,
+      subtotal,
+      shipping,
+      total,
+      siteUrl: settings.url,
+      shopName: settings.nameEn,
+    });
+  } catch (err) {
+    console.error("Telegram alert error:", err);
   }
 
   return Response.json({ orderId, total, paymentMethod: "COD" });

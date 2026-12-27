@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product } from "@/data/products";
 import { formatPrice, toBnDigits } from "@/lib/format";
 import type { OrderRecord, SiteSettings } from "@/lib/types";
@@ -30,6 +30,26 @@ export function AdminDashboard({
   const [loading, setLoading] = useState(dbConfigured);
   const [seeding, setSeeding] = useState(false);
   const [toast, setToast] = useState<{ msg: string; error?: boolean } | null>(null);
+  const seenOrderIds = useRef<Set<string> | null>(null);
+
+  const playOrderChime = useCallback(() => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.46);
+    } catch {}
+  }, []);
 
   const notify = useCallback((msg: string, isError = false) => {
     setToast({ msg, error: isError });
@@ -89,9 +109,11 @@ export function AdminDashboard({
           setRes.json(),
         ]);
         if (!active) return;
+        const nextOrders: OrderRecord[] = ordData.orders ?? [];
+        seenOrderIds.current = new Set(nextOrders.map((o) => o.orderId));
         setCategories(catData.categories ?? []);
         setProducts(prodData.products ?? []);
-        setOrders(ordData.orders ?? []);
+        setOrders(nextOrders);
         if (setData.settings) setSettings(setData.settings);
       } catch {
         if (active) notify("ডাটা লোড করতে সমস্যা হয়েছে।", true);
@@ -103,6 +125,30 @@ export function AdminDashboard({
       active = false;
     };
   }, [dbConfigured, notify, router]);
+
+  // প্রতি ৩০ সেকেন্ডে অটোমেটিক নতুন অর্ডার চেক করে ও সাউন্ড অ্যালার্ট দেয়।
+  useEffect(() => {
+    if (!dbConfigured) return;
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch("/api/admin/orders");
+        if (!res.ok) return;
+        const data = await res.json();
+        const nextOrders: OrderRecord[] = data.orders ?? [];
+        const prevSeen = seenOrderIds.current;
+        if (prevSeen) {
+          const fresh = nextOrders.filter((o) => !prevSeen.has(o.orderId));
+          if (fresh.length > 0) {
+            playOrderChime();
+            notify(`🔔 নতুন ${toBnDigits(fresh.length)}টি অর্ডার এসেছে! (${fresh[0].orderId})`);
+          }
+        }
+        seenOrderIds.current = new Set(nextOrders.map((o) => o.orderId));
+        setOrders(nextOrders);
+      } catch {}
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [dbConfigured, notify, playOrderChime]);
 
   async function seedDefaults() {
     setSeeding(true);
