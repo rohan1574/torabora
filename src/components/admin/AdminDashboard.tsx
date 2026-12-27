@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product } from "@/data/products";
-import { toBnDigits } from "@/lib/format";
 import type {
   BannerRecord,
   BundleRecord,
@@ -180,7 +179,7 @@ export function AdminDashboard({
       const res = await fetchAllData();
       applyData(res);
     } catch {
-      notify("ডাটা লোড করতে সমস্যা হয়েছে।", true);
+      notify("Failed to load dashboard data.", true);
     } finally {
       setLoading(false);
     }
@@ -195,7 +194,7 @@ export function AdminDashboard({
         if (!active) return;
         applyData(res);
       } catch {
-        if (active) notify("ডাটা লোড করতে সমস্যা হয়েছে।", true);
+        if (active) notify("Failed to load dashboard data.", true);
       } finally {
         if (active) setLoading(false);
       }
@@ -219,7 +218,7 @@ export function AdminDashboard({
           const fresh = nextOrders.filter((o) => !prevSeen.has(o.orderId));
           if (fresh.length > 0) {
             playOrderChime();
-            notify(`🔔 নতুন ${toBnDigits(fresh.length)}টি অর্ডার এসেছে! (${fresh[0].orderId})`);
+            notify(`🔔 ${fresh.length} new ${fresh.length === 1 ? "order" : "orders"} received! (${fresh[0].orderId})`);
           }
         }
         seenOrderIds.current = new Set(nextOrders.map((o) => o.orderId));
@@ -234,11 +233,11 @@ export function AdminDashboard({
     try {
       const res = await fetch("/api/admin/seed", { method: "POST" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "ইমপোর্ট করা যায়নি");
-      notify(`সফল! ${toBnDigits(data.categories)}টি ক্যাটাগরি ও ${toBnDigits(data.products)}টি ঘড়ি ইমপোর্ট হয়েছে।`);
+      if (!res.ok) throw new Error(data.error ?? "Import failed");
+      notify(`Imported ${data.categories} categories and ${data.products} clocks!`);
       await loadAll();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "ইমপোর্ট ব্যর্থ", true);
+      notify(err instanceof Error ? err.message : "Import failed", true);
     } finally {
       setSeeding(false);
     }
@@ -482,17 +481,17 @@ export function AdminDashboard({
 
           {!dbConfigured && (
             <div className="mb-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
-              ⚠️ Supabase ডাটাবেস এখনো কানেক্ট হয়নি। Vercel Environment Variables-এ{" "}
-              <code>NEXT_PUBLIC_SUPABASE_URL</code> ও <code>SUPABASE_SERVICE_ROLE_KEY</code> যোগ করুন।
+              ⚠️ Supabase database is not connected yet. Add{" "}
+              <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Environment Variables.
             </div>
           )}
 
           {dbConfigured && !loading && categories.length === 0 && products.length === 0 && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-500/40 bg-blue-500/10 p-4">
               <div>
-                <p className="font-bold">🚀 ডাটাবেস একদম খালি!</p>
+                <p className="font-bold">🚀 Your database is empty!</p>
                 <p className="text-xs text-[var(--adm-muted)]">
-                  এক ক্লিকে ডিফল্ট ৮টি ক্যাটাগরি, ১৬টি ঘড়ি ও সেটিংস ইমপোর্ট করুন।
+                  Import 8 default categories, 16 clocks, and store settings in one click.
                 </p>
               </div>
               <button
@@ -500,13 +499,13 @@ export function AdminDashboard({
                 onClick={seedDefaults}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
               >
-                {seeding ? "ইমপোর্ট হচ্ছে…" : "ডিফল্ট ডাটা ইমপোর্ট করুন"}
+                {seeding ? "Importing…" : "Import Default Data"}
               </button>
             </div>
           )}
 
           {loading ? (
-            <p className="py-16 text-center text-sm text-[var(--adm-muted)]">ডাটা লোড হচ্ছে…</p>
+            <p className="py-16 text-center text-sm text-[var(--adm-muted)]">Loading data…</p>
           ) : tab === "overview" ? (
             <AdminOverviewTab
               adminName={settings.nameEn}

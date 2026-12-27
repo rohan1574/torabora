@@ -12,13 +12,13 @@ export function ProductActions({ slug, name, stock }: { slug: string; name: stri
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
-        <span className="text-sm font-semibold">পরিমাণ:</span>
+        <span className="text-sm font-semibold">Quantity:</span>
         <QtyControl value={qty} onChange={(n) => setQty(Math.max(1, n))} size="lg" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <AddToCartButton slug={slug} qty={qty} disabled={!stock} className="py-3 text-base" />
         <AddToCartButton slug={slug} qty={qty} variant="buy" disabled={!stock} className="py-3 text-base">
-          {stock ? "ক্যাশ অন ডেলিভারিতে অর্ডার" : "স্টক আউট"}
+          {stock ? "Order Cash on Delivery" : "Out of Stock"}
         </AddToCartButton>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -26,15 +26,15 @@ export function ProductActions({ slug, name, stock }: { slug: string; name: stri
           href={`tel:${settings.phone}`}
           className="flex items-center justify-center gap-2 rounded-md border border-stone-300 bg-white py-3 font-semibold text-stone-800 hover:bg-stone-100"
         >
-          <PhoneIcon /> কল করে অর্ডার
+          <PhoneIcon /> Call to Order
         </a>
         <a
-          href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`আমি "${name}" ঘড়িটি অর্ডার করতে চাই`)}`}
+          href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi, I would like to order "${name}".`)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 rounded-md bg-[#25D366] py-3 font-semibold text-white hover:opacity-95"
         >
-          <WhatsAppIcon className="h-5 w-5" /> WhatsApp অর্ডার
+          <WhatsAppIcon className="h-5 w-5" /> WhatsApp Order
         </a>
       </div>
     </div>

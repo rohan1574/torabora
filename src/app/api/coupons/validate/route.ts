@@ -3,18 +3,18 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function POST(request: Request) {
   const sb = getSupabaseAdmin();
-  if (!sb) return Response.json({ error: "কুপন সিস্টেম এখনো চালু হয়নি।" }, { status: 503 });
+  if (!sb) return Response.json({ error: "Coupons are not available right now." }, { status: 503 });
 
   let body: { code?: string; subtotal?: number };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const code = (body.code ?? "").trim().toUpperCase();
   const subtotal = Math.max(0, Math.round(Number(body.subtotal) || 0));
-  if (!code) return Response.json({ error: "কুপন কোড লিখুন।" }, { status: 400 });
+  if (!code) return Response.json({ error: "Please enter a coupon code." }, { status: 400 });
 
   const { data, error } = await sb
     .from("coupons")
@@ -23,10 +23,10 @@ export async function POST(request: Request) {
     .maybeSingle<CouponRow>();
 
   if (error) {
-    return Response.json({ error: "কুপন যাচাই করা যায়নি।" }, { status: 500 });
+    return Response.json({ error: "Could not verify coupon." }, { status: 500 });
   }
   if (!data) {
-    return Response.json({ error: "এই কুপন কোডটি সঠিক নয়।" }, { status: 404 });
+    return Response.json({ error: "Invalid coupon code." }, { status: 404 });
   }
 
   const coupon = mapCouponRow(data);

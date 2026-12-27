@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import type { Product } from "@/data/products";
-import { toBnDigits } from "@/lib/format";
 import type { ReviewRecord } from "@/lib/types";
 
 export function AdminReviewsTab({
@@ -32,7 +31,7 @@ export function AdminReviewsTab({
   async function addReview(e: React.FormEvent) {
     e.preventDefault();
     const target = productSlug || products[0]?.slug;
-    if (!target) return notify("আগে প্রোডাক্ট যোগ করুন।", true);
+    if (!target) return notify("Please add a product first.", true);
     setSaving(true);
     try {
       const res = await fetch("/api/admin/reviews", {
@@ -47,14 +46,14 @@ export function AdminReviewsTab({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "সেভ করা যায়নি");
-      notify("রিভিউ যোগ ও প্রকাশিত হয়েছে!");
+      if (!res.ok) throw new Error(data.error ?? "Could not save review");
+      notify("Review added and published!");
       setCustomerName("");
       setComment("");
       setRating("5");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     } finally {
       setSaving(false);
     }
@@ -67,30 +66,30 @@ export function AdminReviewsTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ approved: !r.approved }),
       });
-      if (!res.ok) throw new Error("আপডেট করা যায়নি");
-      notify(!r.approved ? "রিভিউ অনুমোদিত হয়েছে!" : "রিভিউ হাইড করা হয়েছে।");
+      if (!res.ok) throw new Error("Could not update review");
+      notify(!r.approved ? "Review approved!" : "Review hidden.");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
   async function remove(id: string) {
-    if (!confirm("এই রিভিউটি মুছে ফেলবেন?")) return;
+    if (!confirm("Delete this review?")) return;
     try {
       const res = await fetch(`/api/admin/reviews/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("মুছে ফেলা যায়নি");
-      notify("রিভিউ মুছে ফেলা হয়েছে।");
+      if (!res.ok) throw new Error("Could not delete review");
+      notify("Review deleted.");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
   if (migrationMissing) {
     return (
       <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm text-amber-200">
-        Reviews চালু করতে Supabase <b>SQL Editor</b>-এ <code>supabase/migration_v2.sql</code> একবার <b>Run</b> দিন।
+        To enable Reviews, run <code>supabase/migration_v2.sql</code> once in Supabase <b>SQL Editor</b>.
       </div>
     );
   }
@@ -98,9 +97,9 @@ export function AdminReviewsTab({
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <form onSubmit={addReview} className="admin-card h-fit space-y-3 rounded-2xl p-5">
-        <h2 className="text-base font-bold">নতুন রিভিউ যোগ করুন</h2>
+        <h2 className="text-base font-bold">Add Review</h2>
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঘড়ি নির্বাচন করুন *</span>
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Product *</span>
           <select value={productSlug || products[0]?.slug || ""} onChange={(e) => setProductSlug(e.target.value)} className="admin-input">
             {products.map((p) => (
               <option key={p.slug} value={p.slug}>{p.name}</option>
@@ -109,11 +108,11 @@ export function AdminReviewsTab({
         </label>
         <div className="grid grid-cols-3 gap-2">
           <label className="col-span-2 block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">কাস্টমারের নাম *</span>
-            <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="admin-input" placeholder="নাম" />
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Customer Name *</span>
+            <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="admin-input" placeholder="Name" />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">রেটিং</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Rating</span>
             <select value={rating} onChange={(e) => setRating(e.target.value)} className="admin-input">
               {[5, 4, 3, 2, 1].map((n) => (
                 <option key={n} value={n}>{n} ★</option>
@@ -122,17 +121,17 @@ export function AdminReviewsTab({
           </label>
         </div>
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">মন্তব্য *</span>
-          <textarea required rows={3} value={comment} onChange={(e) => setComment(e.target.value)} className="admin-input" placeholder="ঘড়ির মান ও ডেলিভারি সম্পর্কে রিভিউ..." />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Comment *</span>
+          <textarea required rows={3} value={comment} onChange={(e) => setComment(e.target.value)} className="admin-input" placeholder="Write customer review..." />
         </label>
         <button disabled={saving} className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">
-          {saving ? "সেভ হচ্ছে…" : "রিভিউ প্রকাশ করুন"}
+          {saving ? "Saving…" : "Publish Review"}
         </button>
       </form>
 
       <div className="admin-card rounded-2xl p-5 lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold">সব রিভিউ ({toBnDigits(reviews.length)})</h2>
+          <h2 className="text-base font-bold">All Reviews ({reviews.length})</h2>
           <div className="flex gap-1.5">
             {(["all", "pending", "approved"] as const).map((f) => (
               <button
@@ -145,14 +144,14 @@ export function AdminReviewsTab({
                     : "border border-[var(--adm-border)] text-[var(--adm-muted)] hover:bg-[var(--adm-hover)]"
                 }`}
               >
-                {f === "all" ? "সব" : f === "pending" ? "অনুমোদনের অপেক্ষায়" : "প্রকাশিত"}
+                {f === "all" ? "All" : f === "pending" ? "Pending" : "Approved"}
               </button>
             ))}
           </div>
         </div>
 
         {list.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--adm-muted)]">কোনো রিভিউ নেই।</p>
+          <p className="py-10 text-center text-sm text-[var(--adm-muted)]">No reviews found.</p>
         ) : (
           <div className="space-y-3">
             {list.map((r) => {
@@ -177,14 +176,14 @@ export function AdminReviewsTab({
                             : "bg-amber-500/20 text-amber-300"
                         }`}
                       >
-                        {r.approved ? "প্রকাশিত (হাইড করুন)" : "অনুমোদন দিন"}
+                        {r.approved ? "Approved (Hide)" : "Approve"}
                       </button>
                       <button
                         type="button"
                         onClick={() => remove(r.id)}
                         className="rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/30"
                       >
-                        মুছুন
+                        Delete
                       </button>
                     </div>
                   </div>

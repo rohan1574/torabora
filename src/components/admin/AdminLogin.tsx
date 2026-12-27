@@ -22,69 +22,64 @@ export function AdminLogin({ passwordConfigured }: { passwordConfigured: boolean
         body: JSON.stringify({ password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "লগইন করা যায়নি");
+      if (!res.ok) throw new Error(data.error ?? "Login failed");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "লগইন করা যায়নি");
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-[#f7f6f2] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
+    <div className="admin-shell grid min-h-screen place-items-center px-4 py-10">
+      <div className="admin-card w-full max-w-md rounded-2xl p-7 shadow-2xl">
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-ink text-[#e6c465]">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white">
             <ClockMarkIcon className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-ink">Torabora অ্যাডমিন</h1>
-            <p className="text-xs text-stone-500">ক্যাটাগরি, ঘড়ি, অর্ডার ও সেটিংস ম্যানেজমেন্ট</p>
+            <h1 className="text-xl font-bold">Torabora Admin</h1>
+            <p className="text-xs text-[var(--adm-muted)]">Manage orders, products, categories & marketing</p>
           </div>
         </div>
 
         {!passwordConfigured ? (
-          <div className="mt-6 space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-            <p className="font-bold">⚠️ সেটআপ বাকি আছে</p>
-            <p>
-              Vercel (অথবা লোকাল <code>.env.local</code>) এ নিচের Environment Variable গুলো যোগ করে রিডিপ্লয় করুন:
-            </p>
+          <div className="mt-6 space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+            <p className="font-bold">⚠️ Setup required</p>
+            <p>Add these environment variables in Vercel (or local <code>.env.local</code>) and redeploy:</p>
             <ul className="list-disc pl-5 font-mono text-xs">
               <li>NEXT_PUBLIC_SUPABASE_URL</li>
               <li>SUPABASE_SERVICE_ROLE_KEY</li>
               <li>ADMIN_PASSWORD</li>
             </ul>
-            <p className="text-xs text-amber-900">
-              বিস্তারিত নির্দেশনা <code>README.md</code> ও <code>supabase/schema.sql</code> ফাইলে আছে।
-            </p>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <label className="block">
-              <span className="mb-1 block text-sm font-semibold text-stone-700">অ্যাডমিন পাসওয়ার্ড</span>
+              <span className="mb-1 block text-xs font-semibold text-[var(--adm-muted)]">Admin Password</span>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="পাসওয়ার্ড লিখুন"
-                className="w-full rounded-md border border-stone-300 px-3 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                placeholder="Enter admin password"
+                className="admin-input"
               />
             </label>
-            {error && <p className="rounded-md bg-red-50 p-2 text-sm text-red-700">{error}</p>}
+            {error && <p className="rounded-lg bg-rose-500/15 p-2.5 text-sm text-rose-300">{error}</p>}
             <button
               disabled={loading}
-              className="w-full rounded-md bg-ink py-2.5 font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500 disabled:opacity-60"
             >
-              {loading ? "চেক করা হচ্ছে…" : "লগইন করুন"}
+              {loading ? "Signing in…" : "Sign In"}
             </button>
           </form>
         )}
 
         <div className="mt-6 text-center">
-          <Link href="/" className="text-sm text-brand-dark hover:underline">
-            ← ওয়েবসাইটে ফিরে যান
+          <Link href="/" className="text-sm text-blue-400 hover:underline">
+            ← Back to Storefront
           </Link>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Category, ClockVariant, Product } from "@/data/products";
-import { formatPrice, toBnDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { CLOCK_VARIANTS } from "@/lib/types";
 import { ProductImage } from "@/components/ProductImage";
 
@@ -38,7 +38,7 @@ function emptyForm(defaultCategory: string): FormState {
     category: defaultCategory,
     price: "",
     oldPrice: "",
-    unit: "১২ ইঞ্চি",
+    unit: "12 inch",
     emoji: "🕰️",
     variant: "wall-minimal",
     dialColor: "#171717",
@@ -49,9 +49,9 @@ function emptyForm(defaultCategory: string): FormState {
     stock: true,
     featured: false,
     bestSeller: false,
-    warranty: "১ বছরের মেশিন ওয়ারেন্টি",
-    movement: "সাইলেন্ট সুইপ কোয়ার্টজ",
-    material: "মেটাল ফ্রেম ও গ্লাস",
+    warranty: "1 Year Machine Warranty",
+    movement: "Silent Sweep Quartz",
+    material: "Metal Frame & Glass",
     shortDesc: "",
     descriptionText: "",
     featuresText: "",
@@ -122,18 +122,18 @@ export function AdminProductsTab({
   }
 
   async function uploadImage(file: File) {
-    if (!dbConfigured) return notify("আগে Supabase সেটআপ করুন।", true);
+    if (!dbConfigured) return notify("Please configure Supabase first.", true);
     setUploading(true);
     try {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "আপলোড ব্যর্থ");
+      if (!res.ok) throw new Error(data.error ?? "Upload failed");
       setForm((prev) => ({ ...prev, image: data.url }));
-      notify("ছবি আপলোড সফল হয়েছে!");
+      notify("Image uploaded!");
     } catch (err) {
-      notify(err instanceof Error ? err.message : "আপলোড ব্যর্থ", true);
+      notify(err instanceof Error ? err.message : "Upload failed", true);
     } finally {
       setUploading(false);
     }
@@ -141,8 +141,8 @@ export function AdminProductsTab({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!dbConfigured) return notify("আগে Supabase সেটআপ করুন।", true);
-    if (!form.category) return notify("আগে একটি ক্যাটাগরি তৈরি করুন।", true);
+    if (!dbConfigured) return notify("Please configure Supabase first.", true);
+    if (!form.category) return notify("Please create a category first.", true);
     setSaving(true);
     try {
       const payload = {
@@ -178,19 +178,19 @@ export function AdminProductsTab({
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "সেভ করা যায়নি");
-      notify(editingSlug ? "ঘড়ি আপডেট হয়েছে!" : "নতুন ঘড়ি যোগ হয়েছে!");
+      if (!res.ok) throw new Error(data.error ?? "Could not save product");
+      notify(editingSlug ? "Product updated!" : "Product added!");
       setFormOpen(false);
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     } finally {
       setSaving(false);
     }
   }
 
   async function toggleStock(p: Product) {
-    if (!dbConfigured) return notify("আগে Supabase সেটআপ করুন।", true);
+    if (!dbConfigured) return notify("Please configure Supabase first.", true);
     try {
       const res = await fetch(`/api/admin/products/${encodeURIComponent(p.slug)}`, {
         method: "PATCH",
@@ -198,26 +198,26 @@ export function AdminProductsTab({
         body: JSON.stringify({ stock: !p.stock }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "আপডেট করা যায়নি");
-      notify(!p.stock ? "স্টকে আনা হয়েছে।" : "স্টক আউট করা হয়েছে।");
+      if (!res.ok) throw new Error(data.error ?? "Could not update stock");
+      notify(!p.stock ? "Marked in stock." : "Marked out of stock.");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
   async function remove(p: Product) {
-    if (!confirm(`"${p.name}" ঘড়িটি মুছে ফেলবেন?`)) return;
+    if (!confirm(`Delete "${p.name}"?`)) return;
     try {
       const res = await fetch(`/api/admin/products/${encodeURIComponent(p.slug)}`, {
         method: "DELETE",
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "মুছে ফেলা যায়নি");
-      notify("ঘড়ি মুছে ফেলা হয়েছে।");
+      if (!res.ok) throw new Error(data.error ?? "Could not delete product");
+      notify("Product deleted.");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
@@ -227,7 +227,7 @@ export function AdminProductsTab({
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="ঘড়ি খুঁজুন…"
+          placeholder="Search products…"
           className="admin-input min-w-[180px] flex-1"
         />
         <select
@@ -235,7 +235,7 @@ export function AdminProductsTab({
           onChange={(e) => setCatFilter(e.target.value)}
           className="rounded-lg border border-[var(--adm-border)] bg-[var(--adm-input)] px-3 py-2 text-sm text-[var(--adm-text)] outline-none"
         >
-          <option value="all">সব ক্যাটাগরি</option>
+          <option value="all">All Categories</option>
           {categories.map((c) => (
             <option key={c.slug} value={c.slug}>{c.name}</option>
           ))}
@@ -246,7 +246,7 @@ export function AdminProductsTab({
           disabled={!dbConfigured}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
         >
-          + নতুন ঘড়ি যোগ করুন
+          + Add Product
         </button>
       </div>
 
@@ -254,20 +254,20 @@ export function AdminProductsTab({
         <form onSubmit={submit} className="admin-card space-y-4 rounded-2xl border-blue-500/50 p-5 shadow-xl">
           <div className="flex items-center justify-between border-b border-[var(--adm-border)] pb-3">
             <h2 className="text-lg font-bold">
-              {editingSlug ? "ঘড়ি এডিট করুন" : "নতুন ঘড়ি যোগ করুন"}
+              {editingSlug ? "Edit Product" : "Add New Product"}
             </h2>
             <button type="button" onClick={() => setFormOpen(false)} className="text-sm text-[var(--adm-muted)] hover:text-[var(--adm-text)]">
-              বন্ধ করুন ✕
+              Close ✕
             </button>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঘড়ির নাম *</span>
-              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="admin-input" placeholder="যেমন: রয়্যাল গোল্ড ওয়াল ক্লক" />
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Product Name *</span>
+              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="admin-input" placeholder="e.g. Royal Gold Wall Clock" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">ক্যাটাগরি *</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Category *</span>
               <select required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="admin-input">
                 {categories.map((c) => (
                   <option key={c.slug} value={c.slug}>{c.emoji} {c.name}</option>
@@ -275,31 +275,31 @@ export function AdminProductsTab({
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">দাম (টাকা) *</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Price (৳) *</span>
               <input required type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="admin-input" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">পুরানো দাম (ছাড় দেখাতে)</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Old Price (for discount badge)</span>
               <input type="number" min="0" value={form.oldPrice} onChange={(e) => setForm({ ...form, oldPrice: e.target.value })} className="admin-input" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">সাইজ / ডাইমেনশন</span>
-              <input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="admin-input" placeholder="১৪ ইঞ্চি" />
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Size / Dimensions</span>
+              <input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="admin-input" placeholder="14 inch" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">মুভমেন্ট</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Movement</span>
               <input value={form.movement} onChange={(e) => setForm({ ...form, movement: e.target.value })} className="admin-input" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">ম্যাটেরিয়াল</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Material</span>
               <input value={form.material} onChange={(e) => setForm({ ...form, material: e.target.value })} className="admin-input" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">ওয়ারেন্টি</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Warranty</span>
               <input value={form.warranty} onChange={(e) => setForm({ ...form, warranty: e.target.value })} className="admin-input" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">URL Slug (ঐচ্ছিক, ইংরেজি)</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">URL Slug (optional)</span>
               <input
                 disabled={Boolean(editingSlug)}
                 value={form.slug}
@@ -309,14 +309,14 @@ export function AdminProductsTab({
               />
             </label>
             <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">ছোট বিবরণ</span>
-              <input value={form.shortDesc} onChange={(e) => setForm({ ...form, shortDesc: e.target.value })} className="admin-input" placeholder="১ লাইনের সংক্ষিপ্ত বিবরণ" />
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Short Description</span>
+              <input value={form.shortDesc} onChange={(e) => setForm({ ...form, shortDesc: e.target.value })} className="admin-input" placeholder="One-line product summary" />
             </label>
           </div>
 
           <div className="grid gap-4 rounded-xl border border-[var(--adm-border)] bg-[var(--adm-card-soft)] p-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <p className="text-xs font-bold">📸 ঘড়ির আসল ছবি আপলোড (Supabase Storage)</p>
+              <p className="text-xs font-bold">📸 Product Image Upload (Supabase Storage)</p>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/avif"
@@ -327,25 +327,25 @@ export function AdminProductsTab({
                 }}
                 className="block w-full text-xs file:mr-3 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
               />
-              {uploading && <p className="text-xs text-blue-400">আপলোড হচ্ছে…</p>}
+              {uploading && <p className="text-xs text-blue-400">Uploading…</p>}
               <input
                 value={form.image}
                 onChange={(e) => setForm({ ...form, image: e.target.value })}
                 className="admin-input"
-                placeholder="অথবা ছবির URL দিন (খালি রাখলে SVG ঘড়ি দেখাবে)"
+                placeholder="Or paste an image URL (blank uses SVG clock)"
               />
               {form.image && (
                 <div className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={form.image} alt="preview" className="h-16 w-16 rounded-md border border-[var(--adm-border)] object-cover" />
                   <button type="button" onClick={() => setForm({ ...form, image: "" })} className="text-xs text-rose-400 hover:underline">
-                    ছবি সরান
+                    Remove image
                   </button>
                 </div>
               )}
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-bold">🎨 ছবি না থাকলে SVG ঘড়ির স্টাইল</p>
+              <p className="text-xs font-bold">🎨 Fallback SVG Clock Style</p>
               <select
                 value={form.variant}
                 onChange={(e) => setForm({ ...form, variant: e.target.value as ClockVariant })}
@@ -357,15 +357,15 @@ export function AdminProductsTab({
               </select>
               <div className="grid grid-cols-3 gap-2">
                 <label className="text-[11px] text-[var(--adm-muted)]">
-                  ডায়াল
+                  Dial
                   <input type="color" value={form.dialColor} onChange={(e) => setForm({ ...form, dialColor: e.target.value })} className="mt-1 h-8 w-full rounded border border-[var(--adm-border)] bg-[var(--adm-input)]" />
                 </label>
                 <label className="text-[11px] text-[var(--adm-muted)]">
-                  ফ্রেম
+                  Frame
                   <input type="color" value={form.frameColor} onChange={(e) => setForm({ ...form, frameColor: e.target.value })} className="mt-1 h-8 w-full rounded border border-[var(--adm-border)] bg-[var(--adm-input)]" />
                 </label>
                 <label className="text-[11px] text-[var(--adm-muted)]">
-                  কাঁটা
+                  Hands
                   <input type="color" value={form.handColor} onChange={(e) => setForm({ ...form, handColor: e.target.value })} className="mt-1 h-8 w-full rounded border border-[var(--adm-border)] bg-[var(--adm-input)]" />
                 </label>
               </div>
@@ -374,11 +374,11 @@ export function AdminProductsTab({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">বিস্তারিত বিবরণ (প্রতি লাইনে ১টি প্যারাগ্রাফ)</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Description (one paragraph per line)</span>
               <textarea rows={3} value={form.descriptionText} onChange={(e) => setForm({ ...form, descriptionText: e.target.value })} className="admin-input" />
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs text-[var(--adm-muted)]">বিশেষ বৈশিষ্ট্য (প্রতি লাইনে ১টি পয়েন্ট)</span>
+              <span className="mb-1 block text-xs text-[var(--adm-muted)]">Features (one bullet per line)</span>
               <textarea rows={3} value={form.featuresText} onChange={(e) => setForm({ ...form, featuresText: e.target.value })} className="admin-input" />
             </label>
           </div>
@@ -386,24 +386,24 @@ export function AdminProductsTab({
           <div className="flex flex-wrap items-center gap-5 text-sm">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.checked })} className="accent-blue-500" />
-              স্টকে আছে
+              In Stock
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="accent-blue-500" />
-              জনপ্রিয় কালেকশন
+              Featured
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={form.bestSeller} onChange={(e) => setForm({ ...form, bestSeller: e.target.checked })} className="accent-blue-500" />
-              বেস্ট সেলার
+              Best Seller
             </label>
           </div>
 
           <div className="flex gap-2">
             <button disabled={saving} className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">
-              {saving ? "সেভ হচ্ছে…" : editingSlug ? "পরিবর্তন সেভ করুন" : "ঘড়ি প্রকাশ করুন"}
+              {saving ? "Saving…" : editingSlug ? "Save Changes" : "Publish Product"}
             </button>
             <button type="button" onClick={() => setFormOpen(false)} className="rounded-lg border border-[var(--adm-border)] px-4 py-2.5 text-sm hover:bg-[var(--adm-hover)]">
-              বাতিল
+              Cancel
             </button>
           </div>
         </form>
@@ -413,11 +413,11 @@ export function AdminProductsTab({
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="border-b border-[var(--adm-border)] bg-[var(--adm-card-soft)] text-xs text-[var(--adm-muted)]">
             <tr>
-              <th className="p-3">ঘড়ি</th>
-              <th className="p-3">ক্যাটাগরি</th>
-              <th className="p-3">দাম</th>
-              <th className="p-3">স্টক</th>
-              <th className="p-3 text-right">অ্যাকশন</th>
+              <th className="p-3">Product</th>
+              <th className="p-3">Category</th>
+              <th className="p-3">Price</th>
+              <th className="p-3">Stock</th>
+              <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--adm-border)]">
@@ -453,7 +453,7 @@ export function AdminProductsTab({
                         p.stock ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
                       }`}
                     >
-                      {p.stock ? "স্টকে আছে" : "স্টক আউট"}
+                      {p.stock ? "In Stock" : "Out of Stock"}
                     </button>
                   </td>
                   <td className="p-3 text-right">
@@ -463,14 +463,14 @@ export function AdminProductsTab({
                         onClick={() => openEdit(p)}
                         className="rounded-md border border-[var(--adm-border)] bg-[var(--adm-card)] px-2.5 py-1 text-xs font-semibold hover:bg-[var(--adm-hover)]"
                       >
-                        এডিট
+                        Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => remove(p)}
                         className="rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/30"
                       >
-                        মুছুন
+                        Delete
                       </button>
                     </div>
                   </td>
@@ -480,7 +480,7 @@ export function AdminProductsTab({
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={5} className="p-8 text-center text-[var(--adm-muted)]">
-                  কোনো ঘড়ি পাওয়া যায়নি (মোট {toBnDigits(products.length)}টি)।
+                  No products found (total {products.length}).
                 </td>
               </tr>
             )}

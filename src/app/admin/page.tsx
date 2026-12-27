@@ -7,7 +7,7 @@ import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 
 export const metadata: Metadata = {
-  title: "অ্যাডমিন প্যানেল",
+  title: "Admin Dashboard",
   robots: { index: false, follow: false },
 };
 
@@ -24,8 +24,8 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="grid min-h-screen place-items-center bg-[#f7f6f2] text-sm text-stone-500">
-          অ্যাডমিন প্যানেল লোড হচ্ছে…
+        <div className="grid min-h-screen place-items-center bg-[#111113] text-sm text-zinc-400">
+          Loading admin dashboard…
         </div>
       }
     >

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { cart } from "@/lib/cart-store";
-import { discountPercent, formatPrice, toBnDigits } from "@/lib/format";
+import { discountPercent, formatPrice } from "@/lib/format";
 import type { BundleRecord } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { ProductImage } from "./ProductImage";
@@ -17,7 +17,7 @@ export function BundleOffersSection({ bundles }: { bundles: BundleRecord[] }) {
     <section className="container-x py-8">
       <div className="mb-5 flex items-center justify-between border-b-2 border-stone-200">
         <h2 className="-mb-0.5 border-b-2 border-brand pb-2 text-xl font-bold text-ink sm:text-2xl">
-          🎁 বান্ডেল অফার
+          🎁 Bundle Offers
         </h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -34,7 +34,7 @@ export function BundleOffersSection({ bundles }: { bundles: BundleRecord[] }) {
                   <h3 className="text-lg font-bold text-ink">{b.title}</h3>
                   {off > 0 && (
                     <span className="shrink-0 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                      {toBnDigits(off)}% ছাড়
+                      {off}% OFF
                     </span>
                   )}
                 </div>
@@ -67,7 +67,7 @@ export function BundleOffersSection({ bundles }: { bundles: BundleRecord[] }) {
                   }}
                   className="rounded-md bg-ink px-4 py-2 text-xs font-bold text-[#e6c465] hover:bg-brand-dark hover:text-white"
                 >
-                  অর্ডার করুন
+                  Order Bundle
                 </button>
               </div>
             </div>

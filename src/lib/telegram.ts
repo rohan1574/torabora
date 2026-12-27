@@ -46,25 +46,25 @@ export async function sendTelegramOrderAlert(order: TelegramOrderPayload): Promi
     .join("\n");
 
   const lines = [
-    `🔔 <b>নতুন অর্ডার এসেছে! (${escapeHtml(order.shopName)})</b>`,
+    `🔔 <b>New Order Received! (${escapeHtml(order.shopName)})</b>`,
     ``,
-    `🆔 অর্ডার: <code>${escapeHtml(order.orderId)}</code>`,
-    `👤 নাম: ${escapeHtml(order.name)}`,
-    `📞 ফোন: <code>${escapeHtml(order.phone)}</code>`,
-    `📍 ঠিকানা: ${escapeHtml(order.address)}`,
-    `🚚 এলাকা: ${order.zone === "inside" ? "ঢাকার ভিতরে" : "ঢাকার বাইরে"}`,
-    order.note ? `📝 নোট: ${escapeHtml(order.note)}` : "",
+    `🆔 Order ID: <code>${escapeHtml(order.orderId)}</code>`,
+    `👤 Name: ${escapeHtml(order.name)}`,
+    `📞 Phone: <code>${escapeHtml(order.phone)}</code>`,
+    `📍 Address: ${escapeHtml(order.address)}`,
+    `🚚 Zone: ${order.zone === "inside" ? "Inside Dhaka" : "Outside Dhaka"}`,
+    order.note ? `📝 Note: ${escapeHtml(order.note)}` : "",
     ``,
-    `🛍️ <b>পণ্যসমূহ:</b>`,
+    `🛍️ <b>Items:</b>`,
     itemText,
     ``,
     order.discount && order.discount > 0
-      ? `🏷️ কুপন ছাড় (${escapeHtml(order.couponCode ?? "")}): −${formatPrice(order.discount)}`
+      ? `🏷️ Coupon (${escapeHtml(order.couponCode ?? "")}): −${formatPrice(order.discount)}`
       : "",
-    `ডেলিভারি: ${order.shipping === 0 ? "ফ্রি" : formatPrice(order.shipping)}`,
-    `💰 <b>সর্বমোট: ${formatPrice(order.total)} (ক্যাশ অন ডেলিভারি)</b>`,
+    `Delivery: ${order.shipping === 0 ? "Free" : formatPrice(order.shipping)}`,
+    `💰 <b>Total: ${formatPrice(order.total)} (Cash on Delivery)</b>`,
     ``,
-    `⚙️ অ্যাডমিন প্যানেল: ${cleanUrl}/admin`,
+    `⚙️ Admin Panel: ${cleanUrl}/admin`,
   ].filter(Boolean);
 
   const text = lines.join("\n");

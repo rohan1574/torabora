@@ -3,14 +3,14 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 export async function POST(request: Request) {
   const sb = getSupabaseAdmin();
   if (!sb) {
-    return Response.json({ error: "ডাটাবেস সেটআপ করা হয়নি।" }, { status: 503 });
+    return Response.json({ error: "Database is not configured yet." }, { status: 503 });
   }
 
   let body: { productSlug?: string; customerName?: string; rating?: number; comment?: string };
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const productSlug = body.productSlug?.trim() ?? "";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const rating = Math.min(5, Math.max(1, Math.round(Number(body.rating) || 5)));
 
   if (!productSlug || !customerName || !comment) {
-    return Response.json({ error: "নাম ও রিভিউ লিখুন।" }, { status: 400 });
+    return Response.json({ error: "Please enter your name and review." }, { status: 400 });
   }
 
   const { error } = await sb.from("reviews").insert({
@@ -31,11 +31,11 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    return Response.json({ error: "রিভিউ জমা দেওয়া যায়নি।" }, { status: 500 });
+    return Response.json({ error: "Could not submit review. Please try again." }, { status: 500 });
   }
 
   return Response.json({
     ok: true,
-    message: "ধন্যবাদ! অ্যাডমিন অনুমোদন করলে আপনার রিভিউটি সাইটে দেখা যাবে।",
+    message: "Thank you! Your review will appear once approved by our team.",
   });
 }

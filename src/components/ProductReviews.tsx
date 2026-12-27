@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { toBnDigits } from "@/lib/format";
 import type { ReviewRecord } from "@/lib/types";
 
 export function ProductReviews({
@@ -28,13 +27,13 @@ export function ProductReviews({
         body: JSON.stringify({ productSlug, customerName, rating, comment }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "রিভিউ জমা দেওয়া যায়নি");
-      setFeedback({ msg: data.message ?? "ধন্যবাদ! রিভিউ জমা হয়েছে।" });
+      if (!res.ok) throw new Error(data.error ?? "Could not submit review");
+      setFeedback({ msg: data.message ?? "Thank you! Your review has been submitted." });
       setCustomerName("");
       setComment("");
       setRating(5);
     } catch (err) {
-      setFeedback({ msg: err instanceof Error ? err.message : "সমস্যা হয়েছে", err: true });
+      setFeedback({ msg: err instanceof Error ? err.message : "Something went wrong", err: true });
     } finally {
       setSubmitting(false);
     }
@@ -45,11 +44,11 @@ export function ProductReviews({
       <div className="grid gap-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm md:grid-cols-3">
         <div className="md:col-span-2">
           <h2 className="mb-4 border-b pb-2 text-lg font-bold text-ink">
-            ⭐ কাস্টমার রিভিউ ({toBnDigits(initialReviews.length)})
+            ⭐ Customer Reviews ({initialReviews.length})
           </h2>
           {initialReviews.length === 0 ? (
             <p className="py-6 text-sm text-stone-500">
-              এখনো কোনো রিভিউ নেই। আপনি প্রথম রিভিউ দিন!
+              No reviews yet. Be the first to review this clock!
             </p>
           ) : (
             <div className="space-y-4">
@@ -61,7 +60,7 @@ export function ProductReviews({
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-stone-700">{r.comment}</p>
                   <p className="mt-1 text-[11px] text-stone-400">
-                    {new Date(r.createdAt).toLocaleDateString("bn-BD")}
+                    {new Date(r.createdAt).toLocaleDateString("en-GB")}
                   </p>
                 </article>
               ))}
@@ -70,12 +69,12 @@ export function ProductReviews({
         </div>
 
         <form onSubmit={submit} className="h-fit space-y-3 rounded-xl border border-stone-200 bg-brand-light p-4">
-          <h3 className="font-bold text-ink">আপনার রিভিউ লিখুন</h3>
+          <h3 className="font-bold text-ink">Write a Review</h3>
           <input
             required
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="আপনার নাম"
+            placeholder="Your name"
             className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
           />
           <select
@@ -84,7 +83,7 @@ export function ProductReviews({
             className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
           >
             {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>{toBnDigits(n)} স্টার {"★".repeat(n)}</option>
+              <option key={n} value={n}>{n} {n === 1 ? "Star" : "Stars"} {"★".repeat(n)}</option>
             ))}
           </select>
           <textarea
@@ -92,7 +91,7 @@ export function ProductReviews({
             rows={3}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="ঘড়িটি কেমন লেগেছে লিখুন..."
+            placeholder="Share your thoughts about this clock..."
             className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
           />
           {feedback && (
@@ -104,7 +103,7 @@ export function ProductReviews({
             disabled={submitting}
             className="w-full rounded-md bg-ink py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-60"
           >
-            {submitting ? "পাঠানো হচ্ছে…" : "রিভিউ জমা দিন"}
+            {submitting ? "Submitting…" : "Submit Review"}
           </button>
         </form>
       </div>

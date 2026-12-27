@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { toBnDigits } from "@/lib/format";
 import { useStore } from "./StoreProvider";
 import { Logo } from "./Logo";
 
@@ -26,7 +25,7 @@ export function Footer() {
           </div>
         </div>
         <div>
-          <h3 className="mb-3 font-bold text-white">ক্যাটাগরি</h3>
+          <h3 className="mb-3 font-bold text-white">Categories</h3>
           <ul className="space-y-2 text-sm">
             {categories.map((c) => (
               <li key={c.slug}>
@@ -38,48 +37,24 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h3 className="mb-3 font-bold text-white">প্রয়োজনীয় লিংক</h3>
+          <h3 className="mb-3 font-bold text-white">Quick Links</h3>
           <ul className="space-y-2 text-sm">
-            <li>
-              <Link href="/about" className="hover:text-[#e6c465]">
-                আমাদের সম্পর্কে
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="hover:text-[#e6c465]">
-                যোগাযোগ
-              </Link>
-            </li>
-            <li>
-              <Link href="/policy#warranty" className="hover:text-[#e6c465]">
-                ওয়ারেন্টি নীতি
-              </Link>
-            </li>
-            <li>
-              <Link href="/policy#delivery" className="hover:text-[#e6c465]">
-                ডেলিভারি তথ্য
-              </Link>
-            </li>
-            <li>
-              <Link href="/policy#return" className="hover:text-[#e6c465]">
-                রিটার্ন ও রিফান্ড নীতি
-              </Link>
-            </li>
-            <li>
-              <Link href="/policy#privacy" className="hover:text-[#e6c465]">
-                গোপনীয়তা নীতি
-              </Link>
-            </li>
+            <li><Link href="/about" className="hover:text-[#e6c465]">About Us</Link></li>
+            <li><Link href="/contact" className="hover:text-[#e6c465]">Contact</Link></li>
+            <li><Link href="/policy#warranty" className="hover:text-[#e6c465]">Warranty Policy</Link></li>
+            <li><Link href="/policy#delivery" className="hover:text-[#e6c465]">Delivery Information</Link></li>
+            <li><Link href="/policy#return" className="hover:text-[#e6c465]">Return & Refund Policy</Link></li>
+            <li><Link href="/policy#privacy" className="hover:text-[#e6c465]">Privacy Policy</Link></li>
           </ul>
         </div>
         <div>
-          <h3 className="mb-3 font-bold text-white">যোগাযোগ</h3>
+          <h3 className="mb-3 font-bold text-white">Contact</h3>
           <ul className="space-y-2 text-sm">
             <li>📍 {settings.address}</li>
             <li>
               📞{" "}
               <a href={`tel:${settings.phone}`} className="hover:text-[#e6c465]">
-                {toBnDigits(settings.phone)}
+                {settings.phone}
               </a>
             </li>
             <li>
@@ -88,15 +63,15 @@ export function Footer() {
                 {settings.email}
               </a>
             </li>
-            <li>🕘 প্রতিদিন সকাল ১০টা – রাত ১০টা</li>
+            <li>🕘 Open daily: 10:00 AM – 10:00 PM</li>
           </ul>
           <div className="mt-4 rounded-lg border border-[#e6c465]/25 bg-white/5 p-3 text-xs">
-            💵 পেমেন্ট পদ্ধতি: <b className="text-[#e6c465]">ক্যাশ অন ডেলিভারি</b> (পণ্য হাতে পেয়ে টাকা দিন)
+            💵 Payment Method: <b className="text-[#e6c465]">Cash on Delivery</b> (Pay when you receive your clock)
           </div>
         </div>
       </div>
       <div className="border-t border-white/10 py-4 text-center text-xs text-stone-400">
-        © {settings.nameEn} ({settings.name})। সর্বস্বত্ব সংরক্ষিত।
+        © {settings.nameEn}. All rights reserved.
       </div>
     </footer>
   );

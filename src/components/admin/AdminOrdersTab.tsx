@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatPrice, toBnDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { ORDER_STATUS_LABELS, type OrderRecord, type OrderStatus } from "@/lib/types";
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
@@ -45,8 +45,8 @@ export function AdminOrdersTab({
         body: JSON.stringify({ status }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "আপডেট করা যায়নি");
-      notify(`অর্ডার ${orderId} স্ট্যাটাস আপডেট হয়েছে!`);
+      if (!res.ok) throw new Error(data.error ?? "Could not update order status");
+      notify(`Order ${orderId} status updated!`);
       await onReload();
     } catch (err) {
       notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
@@ -54,14 +54,14 @@ export function AdminOrdersTab({
   }
 
   async function remove(orderId: string) {
-    if (!confirm(`অর্ডার ${orderId} মুছে ফেলবেন?`)) return;
+    if (!confirm(`Delete order ${orderId}?`)) return;
     try {
       const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
         method: "DELETE",
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "মুছে ফেলা যায়নি");
-      notify("অর্ডার মুছে ফেলা হয়েছে।");
+      if (!res.ok) throw new Error(data.error ?? "Could not delete order");
+      notify("Order deleted.");
       await onReload();
     } catch (err) {
       notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
@@ -71,7 +71,7 @@ export function AdminOrdersTab({
   if (!dbConfigured) {
     return (
       <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-6 text-sm text-amber-200">
-        Supabase সেটআপ করা হলে এখানে সব ক্যাশ অন ডেলিভারি অর্ডার জমা থাকবে এবং স্ট্যাটাস আপডেট করা যাবে।
+        Connect Supabase to store and manage Cash on Delivery orders here.
       </div>
     );
   }
@@ -90,7 +90,7 @@ export function AdminOrdersTab({
                   : "border-[var(--adm-border)] bg-[var(--adm-card)] text-[var(--adm-muted)] hover:bg-[var(--adm-hover)]"
               }`}
             >
-              {s === "all" ? `সব (${toBnDigits(orders.length)})` : ORDER_STATUS_LABELS[s]}
+              {s === "all" ? `All (${orders.length})` : ORDER_STATUS_LABELS[s]}
             </button>
           ))}
         </div>
@@ -105,13 +105,13 @@ export function AdminOrdersTab({
 
       {q && (
         <p className="text-xs text-[var(--adm-muted)]">
-          Search &ldquo;{searchQuery}&rdquo; — {toBnDigits(list.length)} টি অর্ডার পাওয়া গেছে
+          Search &ldquo;{searchQuery}&rdquo; — {list.length} {list.length === 1 ? "order" : "orders"} found
         </p>
       )}
 
       {list.length === 0 ? (
         <div className="admin-card rounded-2xl p-10 text-center text-sm text-[var(--adm-muted)]">
-          কোনো অর্ডার পাওয়া যায়নি।
+          No orders found.
         </div>
       ) : (
         <div className="space-y-3">
@@ -127,11 +127,11 @@ export function AdminOrdersTab({
                         {ORDER_STATUS_LABELS[o.status]}
                       </span>
                       <span className="rounded-full bg-[var(--adm-card-soft)] px-2.5 py-0.5 text-xs text-[var(--adm-muted)]">
-                        COD · {o.zone === "inside" ? "ঢাকার ভিতরে" : "ঢাকার বাইরে"}
+                        COD · {o.zone === "inside" ? "Inside Dhaka" : "Outside Dhaka"}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[var(--adm-muted)]">
-                      {new Date(o.createdAt).toLocaleString("bn-BD")}
+                      {new Date(o.createdAt).toLocaleString("en-GB")}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -149,7 +149,7 @@ export function AdminOrdersTab({
                       onClick={() => remove(o.orderId)}
                       className="rounded-md bg-rose-500/20 px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/30"
                     >
-                      মুছুন
+                      Delete
                     </button>
                   </div>
                 </div>
@@ -159,13 +159,13 @@ export function AdminOrdersTab({
                     <p className="font-bold">{o.name}</p>
                     <p>📞 {o.phone}</p>
                     <p className="text-[var(--adm-muted)]">📍 {o.address}</p>
-                    {o.note && <p className="text-xs text-amber-400">📝 নোট: {o.note}</p>}
+                    {o.note && <p className="text-xs text-amber-400">📝 Note: {o.note}</p>}
                     <div className="flex gap-2 pt-2">
                       <a href={`tel:${o.phone}`} className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">
-                        📞 কল করুন
+                        📞 Call
                       </a>
                       <a
-                        href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`হ্যালো ${o.name}, আপনার Torabora অর্ডার ${o.orderId} (মোট ${formatPrice(o.total)}) কনফার্ম করছি।`)}`}
+                        href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${o.name}, confirming your Torabora order ${o.orderId} (Total: ${formatPrice(o.total)}).`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="rounded-md bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white"
@@ -178,7 +178,7 @@ export function AdminOrdersTab({
                     <ul className="space-y-1">
                       {o.items.map((item, idx) => (
                         <li key={idx} className="flex justify-between gap-2">
-                          <span>{item.name} × {toBnDigits(item.qty)}</span>
+                          <span>{item.name} × {item.qty}</span>
                           <span className="font-semibold">{formatPrice(item.price * item.qty)}</span>
                         </li>
                       ))}
@@ -186,16 +186,16 @@ export function AdminOrdersTab({
                     <div className="mt-2 border-t border-[var(--adm-border)] pt-2 text-xs text-[var(--adm-muted)]">
                       {o.discount > 0 && (
                         <div className="flex justify-between text-emerald-400">
-                          <span>কুপন ছাড় {o.couponCode ? `(${o.couponCode})` : ""}</span>
+                          <span>Coupon ({o.couponCode || ""})</span>
                           <span>−{formatPrice(o.discount)}</span>
                         </div>
                       )}
                       <div className="flex justify-between">
-                        <span>ডেলিভারি</span>
-                        <span>{o.shipping === 0 ? "ফ্রি" : formatPrice(o.shipping)}</span>
+                        <span>Delivery</span>
+                        <span>{o.shipping === 0 ? "Free" : formatPrice(o.shipping)}</span>
                       </div>
                       <div className="mt-1 flex justify-between text-sm font-bold text-[var(--adm-text)]">
-                        <span>সর্বমোট</span>
+                        <span>Total</span>
                         <span>{formatPrice(o.total)}</span>
                       </div>
                     </div>

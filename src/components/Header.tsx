@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-store";
-import { formatPrice, toBnDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { useStore } from "./StoreProvider";
 import { Logo } from "./Logo";
 import { CartDrawer } from "./CartDrawer";
@@ -39,11 +39,11 @@ export function Header() {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="ঘড়ি খুঁজুন… (যেমন: দেয়াল, ডিজিটাল, উডেন, আজান)"
+        placeholder="Search clocks… (e.g. Wall, Wooden, Digital, Azan)"
         className="w-full px-4 py-2 text-sm outline-none"
-        aria-label="ঘড়ি খুঁজুন"
+        aria-label="Search clocks"
       />
-      <button type="submit" className="bg-ink px-4 text-[#e6c465] hover:bg-brand-dark hover:text-white" aria-label="খুঁজুন">
+      <button type="submit" className="bg-ink px-4 text-[#e6c465] hover:bg-brand-dark hover:text-white" aria-label="Search">
         <SearchIcon />
       </button>
     </form>
@@ -54,16 +54,16 @@ export function Header() {
       <div className="bg-ink text-xs text-stone-200">
         <div className="container-x flex items-center justify-between py-1.5">
           <span>
-            🚚 {toBnDigits(settings.freeDeliveryMin)} টাকার বেশি অর্ডারে ফ্রি ডেলিভারি · সারা দেশে ক্যাশ অন ডেলিভারি
+            🚚 Free delivery on orders over {formatPrice(settings.freeDeliveryMin)} · Cash on Delivery nationwide
           </span>
           <a href={`tel:${settings.phone}`} className="hidden items-center gap-1 text-[#e6c465] sm:flex">
-            <PhoneIcon className="h-3.5 w-3.5" /> {toBnDigits(settings.phone)}
+            <PhoneIcon className="h-3.5 w-3.5" /> {settings.phone}
           </a>
         </div>
       </div>
 
       <div className="container-x flex items-center gap-3 py-3">
-        <button className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="মেনু খুলুন">
+        <button className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
           <MenuIcon />
         </button>
         <Logo />
@@ -74,15 +74,15 @@ export function Header() {
               <PhoneIcon />
             </span>
             <span className="text-xs leading-tight text-stone-500">
-              অর্ডার করতে কল করুন
-              <span className="block text-sm font-bold text-ink">{toBnDigits(settings.phone)}</span>
+              Call to order
+              <span className="block text-sm font-bold text-ink">{settings.phone}</span>
             </span>
           </a>
-          <button onClick={() => setCartOpen(true)} className="flex items-center gap-2" aria-label="কার্ট দেখুন">
+          <button onClick={() => setCartOpen(true)} className="flex items-center gap-2" aria-label="View cart">
             <span className="relative">
               <CartIcon className="h-7 w-7 text-stone-700" />
               <span className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">
-                {toBnDigits(count)}
+                {count}
               </span>
             </span>
             <span className="hidden text-sm font-bold text-ink sm:block">{formatPrice(subtotal)}</span>
@@ -95,12 +95,12 @@ export function Header() {
         <ul className="container-x flex flex-wrap items-center gap-0.5 text-sm font-semibold text-stone-100">
           <li>
             <Link href="/" className="block px-3 py-2.5 hover:bg-brand-dark hover:text-white">
-              হোম
+              Home
             </Link>
           </li>
           <li>
             <Link href="/shop" className="block px-3 py-2.5 hover:bg-brand-dark hover:text-white">
-              সব ঘড়ি
+              All Clocks
             </Link>
           </li>
           {categories.map((c) => (
@@ -112,12 +112,12 @@ export function Header() {
           ))}
           <li className="ml-auto">
             <Link href="/about" className="block px-3 py-2.5 text-[#e6c465] hover:bg-brand-dark hover:text-white">
-              আমাদের সম্পর্কে
+              About
             </Link>
           </li>
           <li>
             <Link href="/contact" className="block px-3 py-2.5 text-[#e6c465] hover:bg-brand-dark hover:text-white">
-              যোগাযোগ
+              Contact
             </Link>
           </li>
         </ul>
@@ -129,19 +129,19 @@ export function Header() {
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between border-b p-4">
               <Logo />
-              <button onClick={() => setMenuOpen(false)} aria-label="মেনু বন্ধ করুন">
+              <button onClick={() => setMenuOpen(false)} aria-label="Close menu">
                 <CloseIcon />
               </button>
             </div>
             <ul className="flex-1 overflow-y-auto py-2" onClick={() => setMenuOpen(false)}>
               <li>
                 <Link href="/" className="block px-5 py-3 hover:bg-brand-light">
-                  🏠 হোম
+                  🏠 Home
                 </Link>
               </li>
               <li>
                 <Link href="/shop" className="block px-5 py-3 hover:bg-brand-light">
-                  🛍️ সব ঘড়ি
+                  🛍️ All Clocks
                 </Link>
               </li>
               {categories.map((c) => (
@@ -153,12 +153,12 @@ export function Header() {
               ))}
               <li>
                 <Link href="/about" className="block px-5 py-3 hover:bg-brand-light">
-                  ℹ️ আমাদের সম্পর্কে
+                  ℹ️ About Us
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="block px-5 py-3 hover:bg-brand-light">
-                  📞 যোগাযোগ
+                  📞 Contact
                 </Link>
               </li>
             </ul>

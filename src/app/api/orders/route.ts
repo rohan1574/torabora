@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "ভুল রিকোয়েস্ট" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const name = body.name?.trim() ?? "";
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const requestedCoupon = (body.couponCode ?? "").trim().toUpperCase();
 
   if (!name || !address || !BD_PHONE.test(phone)) {
-    return Response.json({ error: "নাম, সঠিক মোবাইল নম্বর ও ঠিকানা দিন" }, { status: 400 });
+    return Response.json({ error: "Please enter your name, valid phone number, and address." }, { status: 400 });
   }
 
   const [{ products }, settings] = await Promise.all([
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       : [];
   });
   if (!lines.length) {
-    return Response.json({ error: "কার্ট খালি অথবা পণ্য স্টকে নেই" }, { status: 400 });
+    return Response.json({ error: "Your cart is empty or selected item is out of stock." }, { status: 400 });
   }
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
@@ -118,7 +118,7 @@ export async function POST(request: Request) {
 
     if (error) {
       console.error("Failed to save order:", error);
-      return Response.json({ error: "অর্ডার সেভ করা যায়নি। আবার চেষ্টা করুন।" }, { status: 500 });
+      return Response.json({ error: "Could not save your order. Please try again." }, { status: 500 });
     }
 
     if (matchedCoupon) {

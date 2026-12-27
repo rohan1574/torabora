@@ -1,17 +1,17 @@
-// ⚙️ শপের নাম, লোগো, ফোন, সোশ্যাল লিংক ও ডেলিভারি চার্জ এখান থেকে পরিবর্তন করুন।
+// Shop name, logo, phone, social links, and delivery charges.
+// Live values can be edited anytime from /admin → Settings.
 export const siteConfig = {
-  name: "টোরাবোরা",
+  name: "Torabora",
   nameEn: "Torabora",
   url: "https://toraborashop.com/",
-  tagline: "সময় সাজুক আভিজাত্যে ও সৌন্দর্যে",
+  tagline: "Timeless Clocks for Modern Spaces",
   description:
-    "প্রিমিয়াম দেয়াল ঘড়ি, টেবিল ঘড়ি, ডিজিটাল LED, উডেন, ভিন্টেজ ও ইসলামিক ঘড়ি — সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।",
-  // লোগো ইমেজ ব্যবহার করতে চাইলে public/ ফোল্ডারে রাখুন, যেমন "/logo.png"। খালি রাখলে SVG লোগো দেখাবে।
+    "Premium wall clocks, wooden clocks, table clocks, digital LED, vintage pendulum, and Islamic Azan clocks — Cash on Delivery nationwide across Bangladesh.",
   logo: "",
   phone: "01700-000000",
   whatsapp: "8801700000000",
-  email: "support@torabora.com",
-  address: "ঢাকা, বাংলাদেশ",
+  email: "support@toraborashop.com",
+  address: "Dhaka, Bangladesh",
   deliveryCharge: { insideDhaka: 70, outsideDhaka: 130 },
   freeDeliveryMin: 2500,
   social: {

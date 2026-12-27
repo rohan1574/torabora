@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Product } from "@/data/products";
-import { formatPrice, toBnDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import type { BundleRecord } from "@/lib/types";
 
 export function AdminBundlesTab({
@@ -38,7 +38,7 @@ export function AdminBundlesTab({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (selectedSlugs.length === 0) return notify("অন্তত ১টি ঘড়ি নির্বাচন করুন।", true);
+    if (selectedSlugs.length === 0) return notify("Select at least 1 clock.", true);
     setSaving(true);
     try {
       const res = await fetch("/api/admin/bundles", {
@@ -54,8 +54,8 @@ export function AdminBundlesTab({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "বান্ডেল তৈরি করা যায়নি");
-      notify("নতুন বান্ডেল অফার তৈরি হয়েছে!");
+      if (!res.ok) throw new Error(data.error ?? "Could not create bundle");
+      notify("Bundle offer created!");
       setTitle("");
       setDescription("");
       setSelectedSlugs([]);
@@ -63,7 +63,7 @@ export function AdminBundlesTab({
       setRegularPrice("");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     } finally {
       setSaving(false);
     }
@@ -76,29 +76,29 @@ export function AdminBundlesTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active: !b.active }),
       });
-      if (!res.ok) throw new Error("আপডেট করা যায়নি");
+      if (!res.ok) throw new Error("Could not update bundle");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
   async function remove(b: BundleRecord) {
-    if (!confirm(`"${b.title}" বান্ডেল মুছে ফেলবেন?`)) return;
+    if (!confirm(`Delete bundle "${b.title}"?`)) return;
     try {
       const res = await fetch(`/api/admin/bundles/${b.id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("মুছে ফেলা যায়নি");
-      notify("বান্ডেল মুছে ফেলা হয়েছে।");
+      if (!res.ok) throw new Error("Could not delete bundle");
+      notify("Bundle deleted.");
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
   if (migrationMissing) {
     return (
       <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-5 text-sm text-amber-200">
-        Bundle offers চালু করতে Supabase <b>SQL Editor</b>-এ <code>supabase/migration_v2.sql</code> একবার <b>Run</b> দিন।
+        To enable Bundle offers, run <code>supabase/migration_v2.sql</code> once in Supabase <b>SQL Editor</b>.
       </div>
     );
   }
@@ -106,18 +106,18 @@ export function AdminBundlesTab({
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <form onSubmit={submit} className="admin-card h-fit space-y-3 rounded-2xl p-5">
-        <h2 className="text-base font-bold">নতুন বান্ডেল অফার</h2>
+        <h2 className="text-base font-bold">Create Bundle Offer</h2>
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">অফারের নাম *</span>
-          <input required value={title} onChange={(e) => setTitle(e.target.value)} className="admin-input" placeholder="যেমন: লিভিং রুম কম্বো" />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Bundle Title *</span>
+          <input required value={title} onChange={(e) => setTitle(e.target.value)} className="admin-input" placeholder="e.g. Living Room Combo" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">সংক্ষিপ্ত বিবরণ</span>
-          <input value={description} onChange={(e) => setDescription(e.target.value)} className="admin-input" placeholder="২টি ঘড়ি একসাথে বিশেষ ছাড়ে" />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Short Description</span>
+          <input value={description} onChange={(e) => setDescription(e.target.value)} className="admin-input" placeholder="2 clocks together at a special price" />
         </label>
         <div>
           <span className="mb-1 block text-xs text-[var(--adm-muted)]">
-            ঘড়ি নির্বাচন করুন ({toBnDigits(selectedSlugs.length)}টি)
+            Select Clocks ({selectedSlugs.length})
           </span>
           <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-[var(--adm-border)] bg-[var(--adm-input)] p-2">
             {products.map((p) => (
@@ -138,7 +138,7 @@ export function AdminBundlesTab({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">আসল মোট দাম (৳)</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Regular Price (৳)</span>
             <input
               type="number"
               min="0"
@@ -149,7 +149,7 @@ export function AdminBundlesTab({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">বান্ডেল দাম (৳) *</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Bundle Price (৳) *</span>
             <input
               required
               type="number"
@@ -162,14 +162,14 @@ export function AdminBundlesTab({
           </label>
         </div>
         <button disabled={saving} className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">
-          {saving ? "সেভ হচ্ছে…" : "বান্ডেল প্রকাশ করুন"}
+          {saving ? "Saving…" : "Publish Bundle"}
         </button>
       </form>
 
       <div className="admin-card rounded-2xl p-5 lg:col-span-2">
-        <h2 className="mb-4 text-base font-bold">সব বান্ডেল অফার ({toBnDigits(bundles.length)})</h2>
+        <h2 className="mb-4 text-base font-bold">All Bundle Offers ({bundles.length})</h2>
         {bundles.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--adm-muted)]">এখনো কোনো বান্ডেল অফার নেই।</p>
+          <p className="py-10 text-center text-sm text-[var(--adm-muted)]">No bundle offers yet.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {bundles.map((b) => (
@@ -184,12 +184,12 @@ export function AdminBundlesTab({
                         b.active ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-500/20 text-zinc-400"
                       }`}
                     >
-                      {b.active ? "চালু" : "বন্ধ"}
+                      {b.active ? "Active" : "Paused"}
                     </button>
                   </div>
                   {b.description && <p className="mt-1 text-xs text-[var(--adm-muted)]">{b.description}</p>}
                   <p className="mt-2 text-xs text-[var(--adm-muted)]">
-                    {toBnDigits(b.productSlugs.length)}টি ঘড়ি:{" "}
+                    {b.productSlugs.length} clocks:{" "}
                     {b.productSlugs.map((s) => products.find((p) => p.slug === s)?.name ?? s).join(", ")}
                   </p>
                 </div>
@@ -205,7 +205,7 @@ export function AdminBundlesTab({
                     onClick={() => remove(b)}
                     className="rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/30"
                   >
-                    মুছুন
+                    Delete
                   </button>
                 </div>
               </div>

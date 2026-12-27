@@ -33,18 +33,18 @@ export function evaluateCoupon(
   subtotal: number,
 ): { ok: true; discount: number } | { ok: false; error: string } {
   if (!coupon.active) {
-    return { ok: false, error: "এই কুপনটি বর্তমানে বন্ধ আছে।" };
+    return { ok: false, error: "This coupon is currently inactive." };
   }
   if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
-    return { ok: false, error: "এই কুপনের মেয়াদ শেষ হয়ে গেছে।" };
+    return { ok: false, error: "This coupon has expired." };
   }
   if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
-    return { ok: false, error: "এই কুপনের ব্যবহারের সীমা শেষ।" };
+    return { ok: false, error: "This coupon has reached its usage limit." };
   }
   if (subtotal < coupon.minOrder) {
     return {
       ok: false,
-      error: `এই কুপন ব্যবহার করতে ন্যূনতম ৳${coupon.minOrder} অর্ডার করতে হবে।`,
+      error: `Minimum order of ৳ ${coupon.minOrder.toLocaleString("en-IN")} required for this coupon.`,
     };
   }
   const raw =

@@ -32,7 +32,7 @@ export function NewOrderModal({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const targetSlug = slug || products[0]?.slug;
-    if (!targetSlug) return notify("আগে প্রোডাক্ট যোগ করুন।", true);
+    if (!targetSlug) return notify("Please add a product first.", true);
     setSaving(true);
     try {
       const res = await fetch("/api/admin/orders", {
@@ -49,8 +49,8 @@ export function NewOrderModal({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "অর্ডার তৈরি করা যায়নি");
-      notify(`নতুন অর্ডার ${data.orderId} তৈরি হয়েছে!`);
+      if (!res.ok) throw new Error(data.error ?? "Could not create order");
+      notify(`Order ${data.orderId} created!`);
       setName("");
       setPhone("");
       setAddress("");
@@ -59,7 +59,7 @@ export function NewOrderModal({
       await onCreated();
       onClose();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     } finally {
       setSaving(false);
     }
@@ -77,23 +77,23 @@ export function NewOrderModal({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">কাস্টমারের নাম *</span>
-            <input required value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="নাম লিখুন" />
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Customer Name *</span>
+            <input required value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="Full name" />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">মোবাইল নম্বর *</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Mobile Number *</span>
             <input required value={phone} onChange={(e) => setPhone(e.target.value)} className="admin-input" placeholder="01XXXXXXXXX" />
           </label>
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঠিকানা *</span>
-          <textarea required rows={2} value={address} onChange={(e) => setAddress(e.target.value)} className="admin-input" placeholder="সম্পূর্ণ ঠিকানা" />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Address *</span>
+          <textarea required rows={2} value={address} onChange={(e) => setAddress(e.target.value)} className="admin-input" placeholder="Full delivery address" />
         </label>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">ঘড়ি নির্বাচন করুন *</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Select Clock *</span>
             <select value={slug || products[0]?.slug || ""} onChange={(e) => setSlug(e.target.value)} className="admin-input">
               {products.map((p) => (
                 <option key={p.slug} value={p.slug}>
@@ -103,31 +103,31 @@ export function NewOrderModal({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">পরিমাণ</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Quantity</span>
             <input type="number" min="1" max="50" value={qty} onChange={(e) => setQty(e.target.value)} className="admin-input" />
           </label>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">ডেলিভারি এলাকা</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Delivery Zone</span>
             <select value={zone} onChange={(e) => setZone(e.target.value as Zone)} className="admin-input">
-              <option value="inside">ঢাকার ভিতরে</option>
-              <option value="outside">ঢাকার বাইরে</option>
+              <option value="inside">Inside Dhaka</option>
+              <option value="outside">Outside Dhaka</option>
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">নোট (ঐচ্ছিক)</span>
-            <input value={note} onChange={(e) => setNote(e.target.value)} className="admin-input" placeholder="যেমন: WhatsApp অর্ডার" />
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Note (optional)</span>
+            <input value={note} onChange={(e) => setNote(e.target.value)} className="admin-input" placeholder="e.g. WhatsApp order" />
           </label>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} className="rounded-lg border border-[var(--adm-border)] px-4 py-2 text-sm hover:bg-[var(--adm-hover)]">
-            বাতিল
+            Cancel
           </button>
           <button disabled={saving} className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50">
-            {saving ? "সেভ হচ্ছে…" : "অর্ডার সেভ করুন"}
+            {saving ? "Saving…" : "Create Order"}
           </button>
         </div>
       </form>

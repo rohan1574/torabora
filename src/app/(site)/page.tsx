@@ -6,10 +6,10 @@ import { ProductSection } from "@/components/ProductSection";
 import { ClockVisual } from "@/components/ClockVisual";
 
 const features = [
-  { icon: "🔇", title: "নিঃশব্দ সুইপ মেশিন", text: "কোনো বিরক্তিকর টিকটিক নেই" },
-  { icon: "🛡️", title: "মেশিন ওয়ারেন্টি", text: "৬ মাস থেকে ২ বছর পর্যন্ত" },
-  { icon: "💵", title: "ক্যাশ অন ডেলিভারি", text: "পণ্য হাতে পেয়ে টাকা দিন" },
-  { icon: "🚚", title: "সারা দেশে ডেলিভারি", text: "সুরক্ষিত বক্সে ২-৫ দিনে" },
+  { icon: "🔇", title: "Silent Sweep Movement", text: "Zero ticking noise" },
+  { icon: "🛡️", title: "Official Warranty", text: "6 months to 2 years" },
+  { icon: "💵", title: "Cash on Delivery", text: "Pay when you receive" },
+  { icon: "🚚", title: "Nationwide Delivery", text: "Safe double-box in 2–5 days" },
 ];
 
 export default async function Home() {
@@ -43,7 +43,7 @@ export default async function Home() {
 
       {categories.length > 0 && (
         <section className="container-x py-4">
-          <h2 className="mb-4 text-center text-xl font-bold text-ink sm:text-2xl">ক্যাটাগরি অনুযায়ী ঘড়ি</h2>
+          <h2 className="mb-4 text-center text-xl font-bold text-ink sm:text-2xl">Shop by Category</h2>
           <div className="grid grid-cols-4 gap-3 sm:gap-4 lg:grid-cols-8">
             {categories.map((c) => (
               <Link
@@ -62,7 +62,7 @@ export default async function Home() {
 
       <BundleOffersSection bundles={bundles} />
 
-      <ProductSection title="🔥 বেস্ট সেলার ঘড়ি" products={best} href="/shop" />
+      <ProductSection title="🔥 Best Sellers" products={best} href="/shop" />
 
       <section className="container-x py-4">
         <div className="grid gap-4 md:grid-cols-2">
@@ -72,10 +72,10 @@ export default async function Home() {
             style={{ background: "linear-gradient(120deg,#3B2314,#7C4F2B)" }}
           >
             <div>
-              <p className="text-sm text-amber-100/90">হ্যান্ডক্রাফটেড কালেকশন</p>
-              <p className="mt-1 text-2xl font-extrabold">সলিড উডেন ঘড়ি</p>
+              <p className="text-sm text-amber-100/90">Handcrafted Collection</p>
+              <p className="mt-1 text-2xl font-extrabold">Solid Wooden Clocks</p>
               <span className="mt-4 inline-block rounded-full bg-[#e6c465] px-4 py-1.5 text-sm font-bold text-ink">
-                কালেকশন দেখুন →
+                Explore Collection →
               </span>
             </div>
             <div className="h-28 w-28 shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32">
@@ -88,10 +88,10 @@ export default async function Home() {
             style={{ background: "linear-gradient(120deg,#0F172A,#1E3A5F)" }}
           >
             <div>
-              <p className="text-sm text-sky-200/90">স্মার্ট ডেস্ক ও দেয়াল</p>
-              <p className="mt-1 text-2xl font-extrabold">ডিজিটাল LED ঘড়ি</p>
+              <p className="text-sm text-sky-200/90">Smart Desk & Wall</p>
+              <p className="mt-1 text-2xl font-extrabold">Digital LED Clocks</p>
               <span className="mt-4 inline-block rounded-full bg-white px-4 py-1.5 text-sm font-bold text-slate-900">
-                দেখুন →
+                Shop Now →
               </span>
             </div>
             <div className="h-28 w-28 shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32">
@@ -101,15 +101,15 @@ export default async function Home() {
         </div>
       </section>
 
-      <ProductSection title="⭐ জনপ্রিয় কালেকশন" products={featured} href="/shop" />
-      <ProductSection title="🏷️ বিশেষ ছাড়ে" products={offers} href="/shop" />
+      <ProductSection title="⭐ Popular Collection" products={featured} href="/shop" />
+      <ProductSection title="🏷️ Special Offers" products={offers} href="/shop" />
 
       <section className="container-x py-8">
         <div className="rounded-2xl border border-brand/25 bg-brand-light p-6 text-center sm:p-10">
-          <h2 className="text-xl font-bold text-ink sm:text-2xl">কেন {settings.name} থেকে ঘড়ি কিনবেন?</h2>
+          <h2 className="text-xl font-bold text-ink sm:text-2xl">Why Shop with {settings.nameEn}?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-stone-700">
-            প্রতিটি ঘড়ি পাঠানোর আগে সময় নির্ভুলতা, কাঁটার চলাচল ও প্যাকেজিং ভালোভাবে পরীক্ষা করা হয়।
-            ডাবল-প্রটেক্টিভ বক্সে সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে পাঠানো হয় — পণ্য হাতে পেয়ে, চেক করে তারপর মূল্য পরিশোধ করুন।
+            Every clock is carefully tested for accuracy, smooth hand movement, and finish before dispatch.
+            We deliver nationwide in protective double-box packaging with Cash on Delivery — check your clock first, then pay.
           </p>
         </div>
       </section>

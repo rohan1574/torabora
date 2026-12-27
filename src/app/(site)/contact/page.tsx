@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/store";
-import { toBnDigits } from "@/lib/format";
 
-export const metadata: Metadata = { title: "যোগাযোগ" };
+export const metadata: Metadata = { title: "Contact" };
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
   const cards = [
-    { icon: "📞", title: "ফোন", value: toBnDigits(settings.phone), href: `tel:${settings.phone}` },
-    { icon: "💬", title: "WhatsApp", value: "মেসেজ দিন", href: `https://wa.me/${settings.whatsapp}` },
-    { icon: "✉️", title: "ইমেইল", value: settings.email, href: `mailto:${settings.email}` },
-    { icon: "📍", title: "ঠিকানা", value: settings.address },
+    { icon: "📞", title: "Phone", value: settings.phone, href: `tel:${settings.phone}` },
+    { icon: "💬", title: "WhatsApp", value: "Message us", href: `https://wa.me/${settings.whatsapp}` },
+    { icon: "✉️", title: "Email", value: settings.email, href: `mailto:${settings.email}` },
+    { icon: "📍", title: "Address", value: settings.address },
   ];
   return (
     <div className="container-x max-w-4xl py-10">
-      <h1 className="text-3xl font-bold text-ink">যোগাযোগ করুন</h1>
+      <h1 className="text-3xl font-bold text-ink">Contact Us</h1>
       <p className="mt-2 text-stone-600">
-        যেকোনো প্রশ্ন বা ঘড়ি অর্ডারের জন্য প্রতিদিন সকাল ১০টা থেকে রাত ১০টা পর্যন্ত আমাদের সাথে যোগাযোগ করুন।
+        Reach out anytime between 10:00 AM and 10:00 PM for orders, product questions, or warranty support.
       </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {cards.map((c) => {

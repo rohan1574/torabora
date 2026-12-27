@@ -10,13 +10,13 @@ export default function CartPage() {
   const { lines, subtotal } = useCart();
   return (
     <div className="container-x py-6">
-      <h1 className="mb-4 text-2xl font-bold text-ink">শপিং কার্ট</h1>
+      <h1 className="mb-4 text-2xl font-bold text-ink">Shopping Cart</h1>
       {lines.length === 0 ? (
         <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center shadow-sm">
           <div className="text-6xl">🕰️</div>
-          <p className="mt-3 text-stone-600">আপনার কার্টে কোনো ঘড়ি নেই।</p>
+          <p className="mt-3 text-stone-600">Your cart is currently empty.</p>
           <Link href="/shop" className="mt-4 inline-block rounded-md bg-ink px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">
-            কেনাকাটা শুরু করুন
+            Start Shopping
           </Link>
         </div>
       ) : (
@@ -37,7 +37,7 @@ export default function CartPage() {
                   <div className="mt-2 flex items-center gap-4">
                     <QtyControl value={qty} onChange={(n) => cart.setQty(p.slug, n)} />
                     <button onClick={() => cart.remove(p.slug)} className="text-sm text-red-600 hover:underline">
-                      মুছুন
+                      Remove
                     </button>
                   </div>
                 </div>
@@ -46,22 +46,22 @@ export default function CartPage() {
             ))}
           </ul>
           <div className="h-fit space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-bold text-ink">অর্ডার সারাংশ</h2>
+            <h2 className="text-lg font-bold text-ink">Order Summary</h2>
             <div className="flex justify-between">
-              <span>সাবটোটাল</span>
+              <span>Subtotal</span>
               <span className="font-semibold">{formatPrice(subtotal)}</span>
             </div>
             <p className="rounded-md bg-brand-light p-2.5 text-xs text-stone-700">
-              💵 ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ চেকআউটে যোগ হবে।
+              💵 Cash on Delivery — delivery fee calculated at checkout.
             </p>
             <Link
               href="/checkout"
               className="block rounded-md bg-ink py-3 text-center font-semibold text-white hover:bg-brand-dark"
             >
-              চেকআউট করুন
+              Proceed to Checkout
             </Link>
             <Link href="/shop" className="block text-center text-sm text-brand-dark hover:underline">
-              ← আরও ঘড়ি দেখুন
+              ← Continue Shopping
             </Link>
           </div>
         </div>

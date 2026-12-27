@@ -44,7 +44,7 @@ export function AdminCategoriesTab({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!dbConfigured) return notify("আগে Supabase সেটআপ করুন।", true);
+    if (!dbConfigured) return notify("Please configure Supabase first.", true);
     setSaving(true);
     try {
       const url = editingSlug
@@ -62,30 +62,30 @@ export function AdminCategoriesTab({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "সেভ করা যায়নি");
-      notify(editingSlug ? "ক্যাটাগরি আপডেট হয়েছে!" : "নতুন ক্যাটাগরি যোগ হয়েছে!");
+      if (!res.ok) throw new Error(data.error ?? "Could not save category");
+      notify(editingSlug ? "Category updated!" : "Category created!");
       reset();
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     } finally {
       setSaving(false);
     }
   }
 
   async function remove(targetSlug: string, targetName: string) {
-    if (!confirm(`"${targetName}" ক্যাটাগরি মুছে ফেলবেন?`)) return;
+    if (!confirm(`Delete category "${targetName}"?`)) return;
     try {
       const res = await fetch(`/api/admin/categories/${encodeURIComponent(targetSlug)}`, {
         method: "DELETE",
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "মুছে ফেলা যায়নি");
-      notify("ক্যাটাগরি মুছে ফেলা হয়েছে।");
+      if (!res.ok) throw new Error(data.error ?? "Could not delete category");
+      notify("Category deleted.");
       if (editingSlug === targetSlug) reset();
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "সমস্যা হয়েছে", true);
+      notify(err instanceof Error ? err.message : "Something went wrong", true);
     }
   }
 
@@ -93,14 +93,14 @@ export function AdminCategoriesTab({
     <div className="grid gap-6 lg:grid-cols-3">
       <form onSubmit={submit} className="admin-card h-fit space-y-3 rounded-2xl p-5">
         <h2 className="text-base font-bold">
-          {editingSlug ? "ক্যাটাগরি এডিট করুন" : "নতুন ক্যাটাগরি যোগ করুন"}
+          {editingSlug ? "Edit Category" : "Add Category"}
         </h2>
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">ক্যাটাগরির নাম *</span>
-          <input required value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="যেমন: স্মার্ট ঘড়ি" />
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">Category Name *</span>
+          <input required value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="e.g. Smart Clocks" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs text-[var(--adm-muted)]">URL Slug (ঐচ্ছিক, ইংরেজি)</span>
+          <span className="mb-1 block text-xs text-[var(--adm-muted)]">URL Slug (optional)</span>
           <input
             value={slug}
             disabled={Boolean(editingSlug)}
@@ -111,15 +111,15 @@ export function AdminCategoriesTab({
         </label>
         <div className="grid grid-cols-3 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">ইমোজি</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Emoji</span>
             <input value={emoji} onChange={(e) => setEmoji(e.target.value)} className="admin-input text-center" />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">রং</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Color</span>
             <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-[38px] w-full cursor-pointer rounded-lg border border-[var(--adm-border)] bg-[var(--adm-input)] p-1" />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-[var(--adm-muted)]">ক্রম</span>
+            <span className="mb-1 block text-xs text-[var(--adm-muted)]">Order</span>
             <input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="admin-input" />
           </label>
         </div>
@@ -128,20 +128,20 @@ export function AdminCategoriesTab({
             disabled={saving || !dbConfigured}
             className="flex-1 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
           >
-            {saving ? "সেভ হচ্ছে…" : editingSlug ? "আপডেট করুন" : "যোগ করুন"}
+            {saving ? "Saving…" : editingSlug ? "Update" : "Add Category"}
           </button>
           {editingSlug && (
             <button type="button" onClick={reset} className="rounded-lg border border-[var(--adm-border)] px-3 text-sm hover:bg-[var(--adm-hover)]">
-              বাতিল
+              Cancel
             </button>
           )}
         </div>
       </form>
 
       <div className="admin-card rounded-2xl p-5 lg:col-span-2">
-        <h2 className="mb-4 text-base font-bold">সব ক্যাটাগরি ({categories.length})</h2>
+        <h2 className="mb-4 text-base font-bold">All Categories ({categories.length})</h2>
         {categories.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--adm-muted)]">এখনো কোনো ক্যাটাগরি নেই।</p>
+          <p className="py-10 text-center text-sm text-[var(--adm-muted)]">No categories yet.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {categories.map((c) => (
@@ -167,14 +167,14 @@ export function AdminCategoriesTab({
                     onClick={() => startEdit(c)}
                     className="rounded-md border border-[var(--adm-border)] bg-[var(--adm-card)] px-2.5 py-1 text-xs font-semibold hover:bg-[var(--adm-hover)]"
                   >
-                    এডিট
+                    Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => remove(c.slug, c.name)}
                     className="rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/30"
                   >
-                    মুছুন
+                    Delete
                   </button>
                 </div>
               </div>

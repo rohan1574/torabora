@@ -8,9 +8,9 @@ import { ClockMarkIcon } from "./icons";
 export function Logo({ light = false }: { light?: boolean }) {
   const { settings } = useStore();
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={settings.name}>
+    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={settings.nameEn}>
       {settings.logo ? (
-        <Image src={settings.logo} alt={settings.name} width={160} height={48} className="h-10 w-auto" priority />
+        <Image src={settings.logo} alt={settings.nameEn} width={160} height={48} className="h-10 w-auto" priority />
       ) : (
         <>
           <span
@@ -24,8 +24,8 @@ export function Logo({ light = false }: { light?: boolean }) {
             <span className={`block text-lg font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>
               {settings.nameEn}
             </span>
-            <span className={`block text-[11px] font-medium ${light ? "text-white/75" : "text-brand-dark"}`}>
-              {settings.name}
+            <span className={`block text-[10px] font-medium tracking-widest uppercase ${light ? "text-white/70" : "text-brand-dark"}`}>
+              Timepieces
             </span>
           </span>
         </>

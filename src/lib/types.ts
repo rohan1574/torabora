@@ -105,24 +105,24 @@ export type BannerRecord = {
 };
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "পেন্ডিং",
-  confirmed: "কনফার্মড",
-  shipped: "শিপড",
-  delivered: "ডেলিভারড",
-  cancelled: "ক্যান্সেলড",
+  pending: "Pending",
+  confirmed: "Confirmed",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
 };
 
 export const CLOCK_VARIANTS = [
-  { value: "wall-minimal", label: "মিনিমাল গোল দেয়াল ঘড়ি" },
-  { value: "wall-roman", label: "রোমান ডায়াল ঘড়ি" },
-  { value: "wall-sunburst", label: "লাক্সারি সানবার্স্ট" },
-  { value: "wooden-round", label: "গোল উডেন ঘড়ি" },
-  { value: "wooden-square", label: "চারকোনা উডেন ঘড়ি" },
-  { value: "alarm-twin", label: "টুইন বেল অ্যালার্ম" },
-  { value: "alarm-modern", label: "মডার্ন বেডসাইড অ্যালার্ম" },
-  { value: "digital-led", label: "ডিজিটাল LED ওয়াল" },
-  { value: "digital-desk", label: "ডিজিটাল মিরর ডেস্ক" },
-  { value: "vintage-pendulum", label: "ভিন্টেজ পেন্ডুলাম" },
-  { value: "table-arch", label: "আর্চ টেবিল ঘড়ি" },
-  { value: "islamic-azan", label: "ইসলামিক আজান ঘড়ি" },
+  { value: "wall-minimal", label: "Minimal Round Wall Clock" },
+  { value: "wall-roman", label: "Roman Dial Clock" },
+  { value: "wall-sunburst", label: "Luxury Sunburst Clock" },
+  { value: "wooden-round", label: "Round Wooden Clock" },
+  { value: "wooden-square", label: "Square Wooden Clock" },
+  { value: "alarm-twin", label: "Twin Bell Alarm Clock" },
+  { value: "alarm-modern", label: "Modern Bedside Alarm" },
+  { value: "digital-led", label: "Digital LED Wall Clock" },
+  { value: "digital-desk", label: "Digital Mirror Desk Clock" },
+  { value: "vintage-pendulum", label: "Vintage Pendulum Clock" },
+  { value: "table-arch", label: "Arch Table Clock" },
+  { value: "islamic-azan", label: "Islamic Azan Clock" },
 ] as const;

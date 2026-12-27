@@ -13,9 +13,9 @@ export default async function NotFound() {
       <main className="flex-1">
         <div className="container-x py-20 text-center">
           <div className="text-6xl">🕰️</div>
-          <h1 className="mt-3 text-2xl font-bold">পেজটি খুঁজে পাওয়া যায়নি</h1>
+          <h1 className="mt-3 text-2xl font-bold">Page not found</h1>
           <Link href="/" className="mt-5 inline-block rounded-md bg-ink px-5 py-2.5 font-semibold text-white hover:bg-brand-dark">
-            হোমে ফিরে যান
+            Back to Home
           </Link>
         </div>
       </main>

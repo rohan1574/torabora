@@ -10,7 +10,7 @@ export function ProductSection({ title, products, href }: { title: string; produ
         <h2 className="-mb-0.5 border-b-2 border-brand pb-2 text-xl font-bold text-ink sm:text-2xl">{title}</h2>
         {href && (
           <Link href={href} className="pb-2 text-sm font-semibold text-brand-dark hover:underline">
-            সব দেখুন →
+            View all →
           </Link>
         )}
       </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { cart, useCart } from "@/lib/cart-store";
-import { formatPrice, toBnDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { CloseIcon } from "./icons";
 import { ProductImage } from "./ProductImage";
 import { QtyControl } from "./QtyControl";
@@ -21,8 +21,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         }`}
       >
         <div className="flex items-center justify-between bg-ink px-4 py-3 text-white">
-          <h2 className="font-bold">🛒 আপনার কার্ট ({toBnDigits(count)})</h2>
-          <button onClick={onClose} aria-label="কার্ট বন্ধ করুন">
+          <h2 className="font-bold">🛒 Your Cart ({count})</h2>
+          <button onClick={onClose} aria-label="Close cart">
             <CloseIcon />
           </button>
         </div>
@@ -30,9 +30,9 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="grid flex-1 place-items-center p-6 text-center text-stone-500">
             <div>
               <div className="text-5xl">🕰️</div>
-              <p className="mt-2">আপনার কার্ট খালি</p>
+              <p className="mt-2">Your cart is empty</p>
               <Link href="/shop" onClick={onClose} className="mt-4 inline-block rounded-md bg-brand px-4 py-2 font-semibold text-white">
-                ঘড়ি দেখুন
+                Browse Clocks
               </Link>
             </div>
           </div>
@@ -57,7 +57,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <button
                     onClick={() => cart.remove(p.slug)}
                     className="self-start text-stone-400 hover:text-red-600"
-                    aria-label="সরান"
+                    aria-label="Remove item"
                   >
                     <CloseIcon className="h-4 w-4" />
                   </button>
@@ -66,23 +66,23 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             </ul>
             <div className="space-y-2 border-t p-4">
               <div className="flex justify-between font-bold">
-                <span>সাবটোটাল</span>
+                <span>Subtotal</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
-              <p className="text-xs text-stone-500">💵 ক্যাশ অন ডেলিভারি উপলব্ধ</p>
+              <p className="text-xs text-stone-500">💵 Cash on Delivery available</p>
               <Link
                 href="/cart"
                 onClick={onClose}
                 className="block rounded-md border border-brand py-2.5 text-center font-semibold text-brand-dark hover:bg-brand-light"
               >
-                কার্ট দেখুন
+                View Cart
               </Link>
               <Link
                 href="/checkout"
                 onClick={onClose}
                 className="block rounded-md bg-ink py-2.5 text-center font-semibold text-white hover:bg-brand-dark"
               >
-                অর্ডার সম্পন্ন করুন
+                Proceed to Checkout
               </Link>
             </div>
           </>

@@ -28,7 +28,7 @@ export function AddToCartButton({ slug, qty = 1, disabled, variant = "add", clas
       }}
       className={`rounded-md px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:border-stone-300 disabled:bg-stone-200 disabled:text-stone-500 ${base} ${className}`}
     >
-      {children ?? (variant === "buy" ? "অর্ডার করুন" : "কার্টে যোগ করুন")}
+      {children ?? (variant === "buy" ? "Order Now" : "Add to Cart")}
     </button>
   );
 }

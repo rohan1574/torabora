@@ -39,13 +39,13 @@ export function HeroSlider({ banners }: { banners: BannerRecord[] }) {
                   href={s.ctaHref || "/shop"}
                   className="rounded-full bg-[#e6c465] px-6 py-2.5 text-sm font-bold text-ink shadow transition hover:bg-[#f0d382]"
                 >
-                  {s.ctaText || "এখনই দেখুন"}
+                  {s.ctaText || "Shop Now"}
                 </Link>
                 <Link
                   href="/shop"
                   className="rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
-                  সব কালেকশন
+                  All Collections
                 </Link>
               </div>
             </div>
@@ -74,7 +74,7 @@ export function HeroSlider({ banners }: { banners: BannerRecord[] }) {
               key={s.id}
               onClick={() => setI(idx)}
               className={`h-2.5 rounded-full transition-all ${idx === safeIndex ? "w-8 bg-[#e6c465]" : "w-2.5 bg-white/45"}`}
-              aria-label={`স্লাইড ${idx + 1}`}
+              aria-label={`Slide ${idx + 1}`}
             />
           ))}
         </div>
